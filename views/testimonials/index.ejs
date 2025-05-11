@@ -1,0 +1,144 @@
+<%- include('../includes/head') %>
+<link rel="stylesheet" href="/CSS/testimonials.css">
+</head>
+<body>
+    <!-- Header include -->
+    <%- include('../includes/header') %>
+    
+    <!-- ============================================= -->
+    <!-- TESTIMONIALS HERO SECTION -->
+    <!-- ============================================= -->
+    <section class="testimonials-hero">
+        <div class="container">
+            <h1 class="testimonials-hero-title">Testimonios</h1>
+            <p class="testimonials-hero-subtitle">Experiencias reales y transformadoras de nuestra comunidad</p>
+        </div>
+    </section>
+
+    <!-- ============================================= -->
+    <!-- FEATURED TESTIMONIAL SECTION -->
+    <!-- ============================================= -->
+    <% if (featuredTestimonial) { %>
+    <section class="featured-testimonial">
+        <div class="container">
+            <div class="featured-testimonial-card">
+                <div class="testimonial-quote-icon">
+                    <i class="fas fa-quote-left"></i>
+                </div>
+                <h2 class="featured-testimonial-title"><%= featuredTestimonial.title %></h2>
+                <div class="featured-testimonial-content">
+                    <p><%= featuredTestimonial.body.substring(0, 300) %>...</p>
+                </div>
+                <div class="featured-testimonial-author">
+                    <% if (featuredTestimonial.image) { %>
+                        <div class="author-image">
+                            <img src="<%= featuredTestimonial.image %>" alt="<%= featuredTestimonial.authorName || (featuredTestimonial.author ? `${featuredTestimonial.author.firstName} ${featuredTestimonial.author.lastName}` : 'Anónimo') %>">
+                        </div>
+                    <% } else { %>
+                        <div class="author-image default">
+                            <i class="fas fa-user-circle"></i>
+                        </div>
+                    <% } %>
+                    <div class="author-info">
+                        <span class="author-name">
+                            <%= featuredTestimonial.authorName || (featuredTestimonial.author ? `${featuredTestimonial.author.firstName} ${featuredTestimonial.author.lastName}` : 'Anónimo') %>
+                        </span>
+                    </div>
+                </div>
+                <a href="/testimonials/<%= featuredTestimonial._id %>" class="btn btn-primary">Leer testimonio completo</a>
+            </div>
+        </div>
+    </section>
+    <% } %>
+
+    <!-- ============================================= -->
+    <!-- TESTIMONIALS CONTENT SECTION -->
+    <!-- ============================================= -->
+    <section class="section testimonials-content">
+        <div class="container">
+            <div class="testimonials-grid" id="testimonials-container">
+                <% if (testimonials && testimonials.length > 0) { %>
+                    <% testimonials.forEach(testimonial => { %>
+                        <div class="testimonial-card">
+                            <div class="testimonial-card-header">
+                                <div class="testimonial-quote-icon">
+                                    <i class="fas fa-quote-left"></i>
+                                </div>
+                                <h3 class="testimonial-title"><%= testimonial.title %></h3>
+                            </div>
+                            <div class="testimonial-body">
+                                <p class="testimonial-excerpt"><%= testimonial.body.substring(0, 200) %>...</p>
+                            </div>
+                            <div class="testimonial-author">
+                                <% if (testimonial.image) { %>
+                                    <div class="author-image small">
+                                        <img src="<%= testimonial.image %>" alt="<%= testimonial.authorName || (testimonial.author ? `${testimonial.author.firstName} ${testimonial.author.lastName}` : 'Anónimo') %>">
+                                    </div>
+                                <% } else { %>
+                                    <div class="author-image small default">
+                                        <i class="fas fa-user-circle"></i>
+                                    </div>
+                                <% } %>
+                                <div class="author-info">
+                                    <span class="author-name">
+                                        <%= testimonial.authorName || (testimonial.author ? `${testimonial.author.firstName} ${testimonial.author.lastName}` : 'Anónimo') %>
+                                    </span>
+                                </div>
+                            </div>
+                            <a href="/testimonials/<%= testimonial._id %>" class="testimonial-link">Leer completo <i class="fas fa-arrow-right"></i></a>
+                        </div>
+                    <% }); %>
+                <% } else { %>
+                    <div class="no-testimonials">
+                        <p>No hay testimonios disponibles en este momento.</p>
+                        <p>¿Te gustaría compartir tu experiencia? <a href="/contact">Contáctanos</a>.</p>
+                    </div>
+                <% } %>
+            </div>
+            
+            <!-- Pagination -->
+            <% if (totalPages > 1) { %>
+                <div class="pagination">
+                    <% if (currentPage > 1) { %>
+                        <a href="/testimonials?page=<%= currentPage - 1 %>" class="pagination-prev">
+                            <i class="fas fa-chevron-left"></i> Anterior
+                        </a>
+                    <% } %>
+                    
+                    <div class="pagination-numbers">
+                        <% for(let i = 1; i <= totalPages; i++) { %>
+                            <a href="/testimonials?page=<%= i %>" 
+                               class="pagination-number <%= i === currentPage ? 'active' : '' %>">
+                                <%= i %>
+                            </a>
+                        <% } %>
+                    </div>
+                    
+                    <% if (currentPage < totalPages) { %>
+                        <a href="/testimonials?page=<%= currentPage + 1 %>" class="pagination-next">
+                            Siguiente <i class="fas fa-chevron-right"></i>
+                        </a>
+                    <% } %>
+                </div>
+            <% } %>
+            
+            <!-- Share Your Story CTA -->
+            <div class="share-story-cta">
+                <div class="cta-content">
+                    <h2>¿Tienes una historia que compartir?</h2>
+                    <p>Tu testimonio puede inspirar a otros en su camino de fe.</p>
+                    <a href="/testimonials/share" class="btn btn-primary">Compartir mi historia</a>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Footer include -->
+    <%- include('../includes/footer') %>
+    
+    <!-- ============================================= -->
+    <!-- SCRIPTS -->
+    <!-- ============================================= -->
+    <script src="/JS/nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,150 @@
+<%- include('../includes/head') %>
+<link rel="stylesheet" href="/CSS/announcements.css">
+<style>
+  .markdown-content h1 { font-size: 1.8em; margin-bottom: 0.5em; }
+  .markdown-content h2 { font-size: 1.5em; margin-bottom: 0.5em; }
+  .markdown-content h3 { font-size: 1.3em; margin-bottom: 0.5em; }
+  .markdown-content p { margin-bottom: 1em; }
+  .markdown-content ul, .markdown-content ol { 
+    margin-left: 1.5em; 
+    margin-bottom: 1em; 
+  }
+  .markdown-content blockquote { 
+    border-left: 3px solid #ccc; 
+    padding-left: 1em; 
+    margin-left: 0; 
+    color: #666; 
+  }
+  .markdown-content a {
+    color: #0366d6;
+    text-decoration: none;
+  }
+  .markdown-content a:hover {
+    text-decoration: underline;
+  }
+  .markdown-content code {
+    background-color: #f1f1f1;
+    padding: 0.2em 0.4em;
+    border-radius: 3px;
+    font-family: monospace;
+  }
+  .markdown-content pre {
+    background-color: #f5f5f5;
+    padding: 1em;
+    border-radius: 5px;
+    overflow-x: auto;
+  }
+  .markdown-content img {
+    max-width: 100%;
+    height: auto;
+  }
+</style>
+</head>
+<body>
+    <!-- Header include -->
+    <%- include('../includes/header') %>
+    
+    <main class="container">
+        <article class="announcement-detail">
+            <header class="announcement-header">
+                <div class="announcement-meta-top">
+                    <% if (announcement.isPinned) { %>
+                        <div class="announcement-badge">
+                            <span class="badge important">Importante</span>
+                        </div>
+                    <% } %>
+                    
+                    <div class="announcement-date">
+                        <i class="far fa-calendar"></i>
+                        <span>Publicado: <%= new Date(announcement.createdAt).toLocaleDateString() %></span>
+                    </div>
+                    
+                    <% if (announcement.expiresAt) { %>
+                        <div class="announcement-expiry">
+                            <i class="far fa-clock"></i>
+                            <span>Expira: <%= new Date(announcement.expiresAt).toLocaleDateString() %></span>
+                        </div>
+                    <% } %>
+                </div>
+                
+                <h1 class="announcement-title"><%= announcement.title %></h1>
+                
+                <div class="announcement-author">
+                    <span>Por: <%= announcement.author || 'Administración' %></span>
+                </div>
+            </header>
+            
+            <!-- This is the key change - remove the <p> tags and add the markdown-content class -->
+            <div class="announcement-content markdown-content">
+                <%- announcement.bodyHtml || marked.parse(announcement.body) %>
+            </div>
+            
+            <footer class="announcement-footer">
+                <% if (announcement.expiresAt) { %>
+                    <% const now = new Date(); %>
+                    <% const expiryDate = new Date(announcement.expiresAt); %>
+                    <% const diffDays = Math.ceil((expiryDate - now) / (1000 * 60 * 60 * 24)); %>
+                    <% if (diffDays < 7 && diffDays > 0) { %>
+                        <div class="announcement-expiry-notice">
+                            <p><i class="fas fa-exclamation-circle"></i> Este anuncio expirará en <%= diffDays %> día<%= diffDays !== 1 ? 's' : '' %>.</p>
+                        </div>
+                    <% } %>
+                <% } %>
+                
+                <div class="announcement-share">
+                    <h3>Comparte este anuncio</h3>
+                    <div class="social-buttons">
+                        <a href="https://www.facebook.com/sharer/sharer.php?u=<%= encodeURIComponent(`${process.env.SITE_URL}/announcements/${announcement._id}`) %>" class="social-button facebook" target="_blank">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <a href="https://twitter.com/intent/tweet?text=<%= encodeURIComponent(`${announcement.title}`) %>&url=<%= encodeURIComponent(`${process.env.SITE_URL}/announcements/${announcement._id}`) %>" class="social-button twitter" target="_blank">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                        <a href="https://wa.me/?text=<%= encodeURIComponent(`${announcement.title}\n${process.env.SITE_URL}/announcements/${announcement._id}`) %>" class="social-button whatsapp" target="_blank">
+                            <i class="fab fa-whatsapp"></i>
+                        </a>
+                    </div>
+                </div>
+            </footer>
+        </article>
+        
+        <% if (relatedAnnouncements && relatedAnnouncements.length > 0) { %>
+            <section class="related-announcements">
+                <h2>Otros Anuncios Importantes</h2>
+                <div class="announcements-grid small">
+                    <% relatedAnnouncements.forEach(related => { %>
+                        <div class="announcement-card">
+                            <div class="announcement-header">
+                                <% if (related.isPinned) { %>
+                                    <span class="announcement-urgency urgency-medium">Importante</span>
+                                <% } else { %>
+                                    <span class="announcement-urgency urgency-low">Informativo</span>
+                                <% } %>
+                                <% if (related.expiresAt) { %>
+                                    <span class="announcement-expiry">Exp: <%= new Date(related.expiresAt).toLocaleDateString() %></span>
+                                <% } %>
+                            </div>
+                            <div class="announcement-body">
+                                <h3 class="announcement-title"><%= related.title %></h3>
+                                <p class="announcement-excerpt"><%= related.body.substring(0, 100) %>...</p>
+                                <a href="/announcements/<%= related._id %>" class="announcement-link">Leer más <i class="fas fa-arrow-right"></i></a>
+                            </div>
+                        </div>
+                    <% }); %>
+                </div>
+            </section>
+        <% } %>
+        
+        <!-- Comments Section -->
+        <%- include('../includes/comments', { 
+            contentType: 'Announcement', 
+            contentId: announcement._id 
+        }) %>
+    </main>
+    
+    <!-- Footer include -->
+    <%- include('../includes/footer') %>
+    
+    <script src="/JS/nav.js"></script>
+</body>
+</html>

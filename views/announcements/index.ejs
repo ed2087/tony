@@ -1,0 +1,161 @@
+<%- include('../includes/head') %>
+<link rel="stylesheet" href="/CSS/announcements.css">
+</head>
+<body>
+    <!-- Header include -->
+    <%- include('../includes/header') %>
+    
+    <!-- ============================================= -->
+    <!-- ANNOUNCEMENTS HERO SECTION -->
+    <!-- ============================================= -->
+    <section class="announcements-hero">
+        <div class="container">
+            <h1 class="announcements-hero-title">Anuncios</h1>
+            <p class="announcements-hero-subtitle">Mantente informado sobre todas las actividades e información importante de nuestra comunidad</p>
+        </div>
+    </section>
+
+    <!-- ============================================= -->
+    <!-- ANNOUNCEMENTS CONTENT SECTION -->
+    <!-- ============================================= -->
+    <section class="section announcements-content">
+        <div class="container">
+            <div class="search-bar">
+                <input type="text" id="search-announcements" placeholder="Buscar anuncios...">
+                <button id="search-btn"><i class="fas fa-search"></i></button>
+            </div>
+            
+            <!-- Featured Announcements -->
+            <% if (featuredAnnouncements && featuredAnnouncements.length > 0) { %>
+                <div class="featured-announcements">
+                    <h2 class="section-subtitle">Anuncios Destacados</h2>
+                    <div class="announcements-grid featured">
+                        <% featuredAnnouncements.forEach(announcement => { %>
+                            <div class="announcement-card featured">
+                                <div class="announcement-header">
+                                    <span class="announcement-urgency urgency-high">Destacado</span>
+                                    <% if (announcement.expiresAt) { %>
+                                        <span class="announcement-expiry">Expira el <%= new Date(announcement.expiresAt).toLocaleDateString() %></span>
+                                    <% } %>
+                                </div>
+                                <div class="announcement-body">
+                                    <h3 class="announcement-title"><%= announcement.title %></h3>
+                                    <p class="announcement-excerpt"><%= announcement.body.substring(0, 150) %>...</p>
+                                    <a href="/announcements/<%= announcement._id %>" class="btn btn-primary">Leer más</a>
+                                </div>
+                            </div>
+                        <% }); %>
+                    </div>
+                </div>
+            <% } %>
+            
+            <!-- Regular Announcements -->
+            <div class="regular-announcements">
+                <h2 class="section-subtitle">Todos los Anuncios</h2>
+                <div class="announcements-grid" id="announcements-container">
+                    <% if (announcements && announcements.length > 0) { %>
+                        <% announcements.forEach(announcement => { %>
+                            <div class="announcement-card">
+                                <div class="announcement-header">
+                                    <% if (announcement.isPinned) { %>
+                                        <span class="announcement-urgency urgency-medium">Importante</span>
+                                    <% } else { %>
+                                        <span class="announcement-urgency urgency-low">Informativo</span>
+                                    <% } %>
+                                    <% if (announcement.expiresAt) { %>
+                                        <% const now = new Date(); %>
+                                        <% const expiryDate = new Date(announcement.expiresAt); %>
+                                        <% const diffDays = Math.ceil((expiryDate - now) / (1000 * 60 * 60 * 24)); %>
+                                        <% if (diffDays < 3 && diffDays > 0) { %>
+                                            <span class="announcement-expiry urgent">Expira en <%= diffDays %> día<%= diffDays !== 1 ? 's' : '' %></span>
+                                        <% } else { %>
+                                            <span class="announcement-expiry">Expira: <%= expiryDate.toLocaleDateString() %></span>
+                                        <% } %>
+                                    <% } %>
+                                </div>
+                                <div class="announcement-body">
+                                    <h3 class="announcement-title"><%= announcement.title %></h3>
+                                    <p class="announcement-excerpt"><%= announcement.body.substring(0, 150) %>...</p>
+                                    <div class="announcement-meta">
+                                        <span class="announcement-date"><i class="far fa-calendar"></i> <%= new Date(announcement.createdAt).toLocaleDateString() %></span>
+                                        <a href="/announcements/<%= announcement._id %>" class="announcement-link">Leer más <i class="fas fa-arrow-right"></i></a>
+                                    </div>
+                                </div>
+                            </div>
+                        <% }); %>
+                    <% } else { %>
+                        <div class="no-announcements">
+                            <p>No hay anuncios disponibles en este momento.</p>
+                        </div>
+                    <% } %>
+                </div>
+                
+                <!-- Pagination -->
+                <% if (totalPages > 1) { %>
+                    <div class="pagination">
+                        <% if (currentPage > 1) { %>
+                            <a href="/announcements?page=<%= currentPage - 1 %><%= searchQuery ? '&search=' + searchQuery : '' %>" class="pagination-prev">
+                                <i class="fas fa-chevron-left"></i> Anterior
+                            </a>
+                        <% } %>
+                        
+                        <div class="pagination-numbers">
+                            <% for(let i = 1; i <= totalPages; i++) { %>
+                                <a href="/announcements?page=<%= i %><%= searchQuery ? '&search=' + searchQuery : '' %>" 
+                                   class="pagination-number <%= i === currentPage ? 'active' : '' %>">
+                                    <%= i %>
+                                </a>
+                            <% } %>
+                        </div>
+                        
+                        <% if (currentPage < totalPages) { %>
+                            <a href="/announcements?page=<%= currentPage + 1 %><%= searchQuery ? '&search=' + searchQuery : '' %>" class="pagination-next">
+                                Siguiente <i class="fas fa-chevron-right"></i>
+                            </a>
+                        <% } %>
+                    </div>
+                <% } %>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Footer include -->
+    <%- include('../includes/footer') %>
+    
+    <!-- ============================================= -->
+    <!-- SCRIPTS -->
+    <!-- ============================================= -->
+    <script src="/JS/nav.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const searchInput = document.getElementById('search-announcements');
+            const searchBtn = document.getElementById('search-btn');
+            
+            // Search functionality
+            searchBtn.addEventListener('click', function() {
+                const searchTerm = searchInput.value.trim();
+                if (searchTerm) {
+                    window.location.href = `/announcements?search=${encodeURIComponent(searchTerm)}`;
+                }
+            });
+            
+            searchInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    const searchTerm = searchInput.value.trim();
+                    if (searchTerm) {
+                        window.location.href = `/announcements?search=${encodeURIComponent(searchTerm)}`;
+                    }
+                }
+            });
+            
+            // Check for expired announcements and add appropriate class
+            document.querySelectorAll('.announcement-card').forEach(card => {
+                const expirySpan = card.querySelector('.announcement-expiry');
+                if (expirySpan && expirySpan.textContent.includes('Expira en')) {
+                    card.classList.add('expiring-soon');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+    <%- include('../includes/head') %>
+    <link rel="stylesheet" href="/CSS/auth.css">
+</head>
+<body>
+
+    <!-- Header include -->
+    <%- include('../includes/header') %>
+
+    <!-- ============================================= -->
+    <!-- LOGIN FORM SECTION -->
+    <!-- ============================================= -->
+    <main class="auth-container">
+        <h1 class="auth-title">Bienvenido</h1>
+        <p class="auth-subtitle">Por favor, inicia sesión para continuar</p>
+
+        <form id="loginForm" class="auth-form">
+            <input type="email" name="email" placeholder="Correo electrónico" required>
+            <input type="password" name="password" placeholder="Contraseña" required>
+            <button type="submit" class="btn btn-primary">Entrar</button>
+        </form>
+
+        <div id="loginError" class="error-message"></div>
+
+        <p class="auth-footer-text">¿No tienes una cuenta? <a href="/auth/register" class="auth-link">Regístrate aquí</a></p>
+        <p class="auth-footer-text"><a href="/forgot-password" class="auth-link">¿Olvidaste tu contraseña?</a></p>
+    </main>
+
+    <!-- Footer include -->
+    <%- include('../includes/footer') %>
+    <!-- ============================================= -->
+    <!-- SCRIPTS -->
+    <!-- ============================================= -->
+    <script src="../../JS/nav.js"></script>
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+          e.preventDefault();
+      
+          const email = e.target.email.value;
+          const password = e.target.password.value;
+      
+          const res = await fetch('/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password }),
+            credentials: 'include' // 🔥 important
+          });
+      
+          const data = await res.json();
+      
+          if (data.success) {          
+            if(data.user.role === "admin") return window.location.href = '/admin/cms';
+            window.location.href = '/'; //if not go to / home page
+          } else {
+            document.getElementById('loginError').textContent = data.message || 'Error de autenticación';
+          }
+        });
+      </script>
+      
+
+</body>
+</html>

@@ -1,0 +1,253 @@
+<!-- views/includes/comments.ejs -->
+<div class="comments-section">
+    <h3>Comentarios (<span id="comments-count">0</span>)</h3>
+    
+    <% if (user) { %>
+    <!-- Comment Form -->
+    <div class="comment-form-container">
+        <form id="comment-form">
+            <input type="hidden" id="content-type" value="<%= contentType %>">
+            <input type="hidden" id="content-id" value="<%= contentId %>">
+            
+            <div class="form-group">
+                <textarea id="comment-body" placeholder="Escribe tu comentario aquí..." required></textarea>
+            </div>
+            
+            <button type="submit" class="btn btn-primary">Publicar Comentario</button>
+        </form>
+    </div>
+    <% } else { %>
+    <div class="comment-login-prompt">
+        <p>Debes <a href="/auth/login">iniciar sesión</a> para comentar.</p>
+    </div>
+    <% } %>
+    
+    <!-- Comments List -->
+    <div id="comments-list" class="comments-list">
+        <!-- Comments will be loaded here via JavaScript -->
+        <div class="loading-comments">Cargando comentarios...</div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const contentType = document.getElementById('content-type').value;
+    const contentId = document.getElementById('content-id').value;
+    
+    // Load comments
+    function loadComments() {
+        fetch(`/comments/content/${contentType}/${contentId}`)
+            .then(response => response.json())
+            .then(data => {
+                const commentsList = document.getElementById('comments-list');
+                commentsList.innerHTML = '';
+                
+                if (data.success) {
+                    document.getElementById('comments-count').textContent = data.data.length;
+                    
+                    if (data.data.length === 0) {
+                        commentsList.innerHTML = '<div class="no-comments">No hay comentarios aún. ¡Sé el primero en comentar!</div>';
+                        return;
+                    }
+                    
+                    data.data.forEach(comment => {
+                        const commentEl = document.createElement('div');
+                        commentEl.className = 'comment';
+                        commentEl.innerHTML = `
+                            <div class="comment-header">
+                                <strong class="comment-author">${comment.author.firstName} ${comment.author.lastName}</strong>
+                                <span class="comment-date">${new Date(comment.createdAt).toLocaleDateString()}</span>
+                            </div>
+                            <div class="comment-body">${comment.body}</div>
+                            <div class="comment-actions">
+                                <button class="like-btn" data-id="${comment._id}">
+                                    <i class="fa fa-heart"></i> 
+                                    <span class="likes-count">${comment.likes}</span>
+                                </button>
+                            </div>
+                        `;
+                        commentsList.appendChild(commentEl);
+                    });
+                    
+                    // Add like functionality
+                    document.querySelectorAll('.like-btn').forEach(btn => {
+                        btn.addEventListener('click', handleLike);
+                    });
+                } else {
+                    commentsList.innerHTML = '<div class="error-loading">Error al cargar los comentarios.</div>';
+                }
+            })
+            .catch(error => {
+                console.error('Error loading comments:', error);
+                document.getElementById('comments-list').innerHTML = 
+                    '<div class="error-loading">Error al cargar los comentarios.</div>';
+            });
+    }
+    
+    // Handle comment submission
+    const commentForm = document.getElementById('comment-form');
+    if (commentForm) {
+        commentForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const commentBody = document.getElementById('comment-body').value;
+            
+            fetch('/comments', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    contentType,
+                    contentId,
+                    body: commentBody
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Clear form
+                    document.getElementById('comment-body').value = '';
+                    
+                    // Show success message
+                    alert('Comentario enviado correctamente. Será revisado antes de publicarse.');
+                    
+                    // Optionally reload comments if auto-approval is enabled
+                    // loadComments();
+                } else {
+                    alert(data.message || 'Error al enviar el comentario.');
+                }
+            })
+            .catch(error => {
+                console.error('Error posting comment:', error);
+                alert('Error al enviar el comentario.');
+            });
+        });
+    }
+    
+    // Handle like functionality
+    function handleLike(e) {
+        const btn = e.currentTarget;
+        const commentId = btn.dataset.id;
+        
+        fetch(`/comments/like/${commentId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Update like count
+                const likesCount = btn.querySelector('.likes-count');
+                likesCount.textContent = data.data.likes;
+                
+                // Disable button to prevent multiple likes
+                btn.disabled = true;
+                btn.classList.add('liked');
+            }
+        })
+        .catch(error => {
+            console.error('Error liking comment:', error);
+        });
+    }
+    
+    // Load comments on page load
+    loadComments();
+});
+</script>
+
+<style>
+.comments-section {
+    margin-top: 2rem;
+    padding-top: 2rem;
+    border-top: 1px solid #eee;
+}
+
+.comment-form-container {
+    margin-bottom: 2rem;
+}
+
+.comment-form-container textarea {
+    width: 100%;
+    padding: 1rem;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    min-height: 100px;
+    margin-bottom: 1rem;
+    font-size: 1rem;
+}
+
+.comments-list {
+    margin-top: 2rem;
+}
+
+.comment {
+    border-bottom: 1px solid #eee;
+    padding: 1rem 0;
+}
+
+.comment-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+}
+
+.comment-date {
+    color: #777;
+}
+
+.comment-body {
+    margin-bottom: 0.5rem;
+    line-height: 1.5;
+}
+
+.comment-actions {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.like-btn {
+    background: none;
+    border: none;
+    color: #777;
+    cursor: pointer;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+}
+
+.like-btn:hover {
+    color: #e74c3c;
+}
+
+.like-btn.liked {
+    color: #e74c3c;
+}
+
+.no-comments, .error-loading, .loading-comments {
+    padding: 1rem;
+    text-align: center;
+    color: #777;
+}
+
+.error-loading {
+    color: #e74c3c;
+}
+
+.comment-login-prompt {
+    text-align: center;
+    padding: 1rem;
+    background: #f8f8f8;
+    border-radius: 4px;
+    margin-bottom: 2rem;
+}
+
+.comment-login-prompt a {
+    color: var(--color-primary);
+    font-weight: bold;
+}
+</style>

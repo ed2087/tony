@@ -1,0 +1,164 @@
+<%- include('../includes/head') %>
+<link rel="stylesheet" href="/CSS/reflections.css">
+<!-- Add CSS for Markdown styling -->
+<style>
+  .markdown-content h1 { font-size: 1.8em; margin-bottom: 0.5em; }
+  .markdown-content h2 { font-size: 1.5em; margin-bottom: 0.5em; }
+  .markdown-content h3 { font-size: 1.3em; margin-bottom: 0.5em; }
+  .markdown-content p { margin-bottom: 1em; }
+  .markdown-content ul, .markdown-content ol { 
+    margin-left: 1.5em; 
+    margin-bottom: 1em; 
+  }
+  .markdown-content blockquote { 
+    border-left: 3px solid #ccc; 
+    padding-left: 1em; 
+    margin-left: 0; 
+    color: #666; 
+  }
+  .markdown-content a {
+    color: #0366d6;
+    text-decoration: none;
+  }
+  .markdown-content a:hover {
+    text-decoration: underline;
+  }
+  .markdown-content code {
+    background-color: #f1f1f1;
+    padding: 0.2em 0.4em;
+    border-radius: 3px;
+    font-family: monospace;
+  }
+  .markdown-content pre {
+    background-color: #f5f5f5;
+    padding: 1em;
+    border-radius: 5px;
+    overflow-x: auto;
+  }
+  .markdown-content img {
+    max-width: 100%;
+    height: auto;
+  }
+</style>
+</head>
+<body>
+    <!-- Header include -->
+    <%- include('../includes/header') %>
+    
+    <main class="container">
+        <article class="reflection-detail">
+            <header class="reflection-header">
+                <div class="reflection-meta-top">
+                    <div class="reflection-category-badge">
+                        <span><%= reflection.category %></span>
+                    </div>
+                    <div class="reflection-date">
+                        <i class="far fa-calendar"></i>
+                        <%= new Date(reflection.createdAt).toLocaleDateString() %>
+                    </div>
+                </div>
+                
+                <h1 class="reflection-title"><%= reflection.title %></h1>
+                
+                <div class="reflection-author-info">
+                    <div class="author-avatar">
+                        <i class="fas fa-user-circle"></i>
+                    </div>
+                    <div class="author-details">
+                        <span class="author-name">Por <%= reflection.author || 'Emaús' %></span>
+                    </div>
+                </div>
+                
+                <div class="reflection-tags">
+                    <% if (reflection.tags && reflection.tags.length > 0) { %>
+                        <% reflection.tags.forEach(tag => { %>
+                            <span class="reflection-tag">#<%= tag %></span>
+                        <% }); %>
+                    <% } %>
+                </div>
+            </header>
+            
+            <% if (reflection.images && reflection.images.length > 0) { %>
+                <div class="reflection-featured-image">
+                    <img src="<%= reflection.images[0] %>" alt="<%= reflection.title %>">
+                </div>
+            <% } %>
+            
+            <!-- This section is already well-formatted but adding markdown-content class -->
+            <div class="reflection-content markdown-content">
+                <% if (reflection.bodyFormat === 'markdown') { %>
+                    <%- marked(reflection.body) %>
+                <% } else if (reflection.bodyFormat === 'html') { %>
+                    <%- reflection.body %>
+                <% } else { %>
+                    <p><%= reflection.body %></p>
+                <% } %>
+            </div>
+            
+            <% if (reflection.images && reflection.images.length > 1) { %>
+                <div class="reflection-image-gallery">
+                    <% for(let i = 1; i < reflection.images.length; i++) { %>
+                        <figure class="gallery-item">
+                            <img src="<%= reflection.images[i] %>" alt="<%= reflection.title %> - Imagen <%= i+1 %>">
+                        </figure>
+                    <% } %>
+                </div>
+            <% } %>
+            
+            <footer class="reflection-footer">
+                <div class="reflection-share">
+                    <h3>Comparte esta reflexión</h3>
+                    <div class="social-buttons">
+                        <a href="https://www.facebook.com/sharer/sharer.php?u=<%= encodeURIComponent(`${process.env.SITE_URL}/reflections/${reflection._id}`) %>" class="social-button facebook" target="_blank">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <a href="https://twitter.com/intent/tweet?text=<%= encodeURIComponent(`${reflection.title}`) %>&url=<%= encodeURIComponent(`${process.env.SITE_URL}/reflections/${reflection._id}`) %>" class="social-button twitter" target="_blank">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                        <a href="https://wa.me/?text=<%= encodeURIComponent(`${reflection.title}\n${process.env.SITE_URL}/reflections/${reflection._id}`) %>" class="social-button whatsapp" target="_blank">
+                            <i class="fab fa-whatsapp"></i>
+                        </a>
+                    </div>
+                </div>
+            </footer>
+        </article>
+        
+        <% if (relatedReflections && relatedReflections.length > 0) { %>
+            <section class="related-reflections">
+                <h2>Reflexiones Relacionadas</h2>
+                <div class="reflections-grid small">
+                    <% relatedReflections.forEach(related => { %>
+                        <div class="reflection-card">
+                            <div class="reflection-image">
+                                <% if (related.images && related.images.length > 0) { %>
+                                    <img src="<%= related.images[0] %>" alt="<%= related.title %>">
+                                <% } else { %>
+                                    <div class="default-image"></div>
+                                <% } %>
+                            </div>
+                            <div class="reflection-body">
+                                <h3 class="reflection-title"><%= related.title %></h3>
+                                <p class="reflection-excerpt">
+                                    <%= related.body.replace(/(<([^>]+)>)/gi, '').replace(/\n/g, ' ').substring(0, 100).trim() %>...
+                                </p>
+                                <a href="/reflections/<%= related._id %>" class="btn btn-outline">Leer más</a>
+                            </div>
+                        </div>
+                    <% }); %>
+                </div>
+            </section>
+        <% } %>
+        
+        <!-- Comments Section -->
+        <%- include('../includes/comments', { 
+            contentType: 'Reflection', 
+            contentId: reflection._id 
+        }) %>
+    </main>
+    
+    <!-- Footer include -->
+    <%- include('../includes/footer') %>
+    
+    <script src="/JS/nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,269 @@
+<%- include('../includes/head') %>
+<link rel="stylesheet" href="/CSS/events.css">
+<!-- Add CSS for Markdown styling -->
+<style>
+  .markdown-content h1 { font-size: 1.8em; margin-bottom: 0.5em; }
+  .markdown-content h2 { font-size: 1.5em; margin-bottom: 0.5em; }
+  .markdown-content h3 { font-size: 1.3em; margin-bottom: 0.5em; }
+  .markdown-content p { margin-bottom: 1em; }
+  .markdown-content ul, .markdown-content ol { 
+    margin-left: 1.5em; 
+    margin-bottom: 1em; 
+  }
+  .markdown-content blockquote { 
+    border-left: 3px solid #ccc; 
+    padding-left: 1em; 
+    margin-left: 0; 
+    color: #666; 
+  }
+  .markdown-content a {
+    color: #0366d6;
+    text-decoration: none;
+  }
+  .markdown-content a:hover {
+    text-decoration: underline;
+  }
+  .markdown-content code {
+    background-color: #f1f1f1;
+    padding: 0.2em 0.4em;
+    border-radius: 3px;
+    font-family: monospace;
+  }
+  .markdown-content pre {
+    background-color: #f5f5f5;
+    padding: 1em;
+    border-radius: 5px;
+    overflow-x: auto;
+  }
+  .markdown-content img {
+    max-width: 100%;
+    height: auto;
+  }
+</style>
+</head>
+<body>
+    <!-- Header include -->
+    <%- include('../includes/header') %>
+    
+    <main class="container">
+        <article class="event-detail">
+            <header class="event-header">
+                <div class="event-date-badge">
+                    <div class="event-day"><%= new Date(event.date).getDate() %></div>
+                    <div class="event-month"><%= new Date(event.date).toLocaleString('es', { month: 'short' }) %></div>
+                </div>
+                
+                <div class="event-header-content">
+                    <h1 class="event-title"><%= event.title %></h1>
+                    <div class="event-meta">
+                        <div class="event-location">
+                            <i class="fas fa-map-marker-alt"></i> <%= event.location %>
+                        </div>
+                        <div class="event-time">
+                            <i class="far fa-clock"></i> <%= event.time || 'Hora por confirmar' %>
+                        </div>
+                        <div class="event-category">
+                            <span class="badge"><%= event.eventType %></span>
+                            <% if (event.isFeatured) { %>
+                                <span class="badge featured">Destacado</span>
+                            <% } %>
+                        </div>
+                    </div>
+                </div>
+            </header>
+            
+            <% if (event.image) { %>
+            <div class="event-image">
+                <img src="<%= event.image %>" alt="<%= event.title %>">
+            </div>
+            <% } %>
+            
+            <div class="event-content">
+                <!-- This is the key change - render as markdown -->
+                <div class="event-description markdown-content">
+                    <%- event.descriptionHtml || marked(event.description) %>
+                </div>
+                
+                <% if (event.registrationUrl) { %>
+                <div class="event-registration">
+                    <h3>Inscripción</h3>
+                    <p>Para inscribirte a este evento, haz clic en el siguiente botón:</p>
+                    <a href="<%= event.registrationUrl %>" class="btn btn-primary" target="_blank">Inscribirme</a>
+                    
+                    <% if (event.registrationDeadline) { %>
+                    <p class="registration-deadline">
+                        Inscripciones abiertas hasta el <%= new Date(event.registrationDeadline).toLocaleDateString() %>
+                    </p>
+                    <% } %>
+                    
+                    <% if (event.capacity) { %>
+                    <p class="event-capacity">
+                        Cupos limitados: <%= event.capacity %> personas
+                    </p>
+                    <% } %>
+                </div>
+                <% } %>
+                
+                <!-- Event countdown if it's in the future -->
+                <% 
+                const eventDate = new Date(event.date);
+                const now = new Date();
+                const diffTime = eventDate - now;
+                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                
+                if (diffDays > 0 && diffDays <= 30) { 
+                %>
+                <div class="event-countdown">
+                    <h3>Faltan</h3>
+                    <div class="countdown-container">
+                        <div class="countdown-number"><%= diffDays %></div>
+                        <div class="countdown-label">día<%= diffDays !== 1 ? 's' : '' %></div>
+                    </div>
+                    <p>¡No te lo pierdas!</p>
+                </div>
+                <% } %>
+            </div>
+            
+            <!-- Add to calendar options -->
+            <div class="event-calendar">
+                <h3>Añadir a mi calendario</h3>
+                <div class="calendar-buttons">
+                    <a href="#" class="calendar-button google" id="add-to-google">
+                        <i class="fab fa-google"></i> Google Calendar
+                    </a>
+                    <a href="#" class="calendar-button apple" id="add-to-apple">
+                        <i class="fab fa-apple"></i> Apple Calendar
+                    </a>
+                    <a href="#" class="calendar-button outlook" id="add-to-outlook">
+                        <i class="fab fa-microsoft"></i> Outlook
+                    </a>
+                </div>
+            </div>
+            
+            <footer class="event-footer">
+                <div class="event-share">
+                    <h3>Comparte este evento</h3>
+                    <div class="social-buttons">
+                        <a href="https://www.facebook.com/sharer/sharer.php?u=<%= encodeURIComponent(`${process.env.SITE_URL}/events/${event._id}`) %>" class="social-button facebook" target="_blank">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <a href="https://twitter.com/intent/tweet?text=<%= encodeURIComponent(`${event.title} - ${event.location}`) %>&url=<%= encodeURIComponent(`${process.env.SITE_URL}/events/${event._id}`) %>" class="social-button twitter" target="_blank">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                        <a href="https://wa.me/?text=<%= encodeURIComponent(`${event.title} - ${event.location}\n${process.env.SITE_URL}/events/${event._id}`) %>" class="social-button whatsapp" target="_blank">
+                            <i class="fab fa-whatsapp"></i>
+                        </a>
+                    </div>
+                </div>
+            </footer>
+        </article>
+        
+        <% if (relatedEvents && relatedEvents.length > 0) { %>
+        <section class="related-events">
+            <h2>Eventos Relacionados</h2>
+            <div class="events-grid">
+                <% relatedEvents.forEach(relatedEvent => { %>
+                <div class="event-card">
+                    <div class="event-card-date">
+                        <span class="event-card-day"><%= new Date(relatedEvent.date).getDate() %></span>
+                        <span class="event-card-month"><%= new Date(relatedEvent.date).toLocaleString('es', { month: 'short' }) %></span>
+                    </div>
+                    <div class="event-card-content">
+                        <h3 class="event-card-title"><%= relatedEvent.title %></h3>
+                        <p class="event-card-location"><i class="fas fa-map-marker-alt"></i> <%= relatedEvent.location %></p>
+                        <a href="/events/<%= relatedEvent._id %>" class="btn btn-outline">Ver Detalles</a>
+                    </div>
+                </div>
+                <% }); %>
+            </div>
+        </section>
+        <% } %>
+        
+        <!-- Comments Section -->
+        <%- include('../includes/comments', { 
+            contentType: 'Event', 
+            contentId: event._id 
+        }) %>
+    </main>
+    
+    <!-- Footer include -->
+    <%- include('../includes/footer') %>
+    
+    <script src="/JS/nav.js"></script>
+    
+    <!-- Add Marked.js library for client-side fallback if needed -->
+    <script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Client-side fallback for Markdown rendering if not done on server
+            const descriptionEl = document.querySelector('.event-description');
+            if (descriptionEl && !descriptionEl.querySelector('p, ul, ol, h1, h2, h3, blockquote')) {
+                // If no HTML elements are found, it's probably unprocessed markdown
+                const markdownContent = descriptionEl.textContent || descriptionEl.innerText;
+                if (markdownContent.includes('#') || markdownContent.includes('*') || 
+                    markdownContent.includes('-') || markdownContent.includes('1.')) {
+                    // Looks like markdown, let's render it
+                    descriptionEl.innerHTML = marked.parse(markdownContent);
+                }
+            }
+            
+            // Add to calendar functionality
+            const addToGoogleBtn = document.getElementById('add-to-google');
+            const addToAppleBtn = document.getElementById('add-to-apple');
+            const addToOutlookBtn = document.getElementById('add-to-outlook');
+            
+            const eventTitle = '<%= event.title %>';
+            const eventLocation = '<%= event.location %>';
+            const eventDescription = '<%= event.description.replace(/\n/g, " ").substring(0, 300) %>...';
+            
+            // Format date in YYYY-MM-DDThh:mm:ss format for calendar
+            const eventDate = new Date('<%= event.date %>');
+            let endDate = new Date(eventDate);
+            endDate.setHours(endDate.getHours() + 2); // Assume 2 hour event if no end time
+            
+            const formatDate = (date) => {
+                return date.toISOString().replace(/-|:|\.\d+/g, '');
+            };
+            
+            // Google Calendar
+            if (addToGoogleBtn) {
+                addToGoogleBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    let url = 'https://calendar.google.com/calendar/render?action=TEMPLATE';
+                    url += '&text=' + encodeURIComponent(eventTitle);
+                    url += '&dates=' + formatDate(eventDate) + '/' + formatDate(endDate);
+                    url += '&details=' + encodeURIComponent(eventDescription);
+                    url += '&location=' + encodeURIComponent(eventLocation);
+                    url += '&sprop=website:' + encodeURIComponent(window.location.href);
+                    
+                    window.open(url, '_blank');
+                });
+            }
+            
+            // Apple Calendar (iCal)
+            if (addToAppleBtn) {
+                addToAppleBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    alert('Para añadir a Apple Calendar, descarga el archivo .ics desde Google Calendar y ábrelo en tu aplicación de calendario.');
+                    // Redirect to Google Calendar as a workaround
+                    addToGoogleBtn.click();
+                });
+            }
+            
+            // Outlook Calendar
+            if (addToOutlookBtn) {
+                addToOutlookBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    let url = 'https://outlook.office.com/calendar/0/deeplink/compose?subject=' + encodeURIComponent(eventTitle);
+                    url += '&location=' + encodeURIComponent(eventLocation);
+                    url += '&body=' + encodeURIComponent(eventDescription);
+                    url += '&startdt=' + eventDate.toISOString();
+                    url += '&enddt=' + endDate.toISOString();
+                    
+                    window.open(url, '_blank');
+                });
+            }
+        });
+    </script>
+</body>
+</html>

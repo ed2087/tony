@@ -1,0 +1,200 @@
+<%- include('../includes/head') %>
+<link rel="stylesheet" href="/CSS/reflections.css">
+</head>
+<body>
+    <!-- Header include -->
+    <%- include('../includes/header') %>
+    
+    <!-- ============================================= -->
+    <!-- REFLECTIONS HERO SECTION -->
+    <!-- ============================================= -->
+    <section class="reflection-hero">
+        <div class="container">
+            <h1 class="reflection-hero-title">Reflexiones del Camino</h1>
+            <p class="reflection-hero-subtitle">Pensamientos, enseñanzas y meditaciones para nutrir nuestra fe</p>
+        </div>
+    </section>
+
+    <!-- ============================================= -->
+    <!-- REFLECTIONS FILTER SECTION -->
+    <!-- ============================================= -->
+    <section class="reflection-filters">
+        <div class="container">
+            <div class="filter-container">
+                <div class="search-filter">
+                    <input type="text" id="search-reflections" placeholder="Buscar reflexiones...">
+                    <button id="search-btn"><i class="fas fa-search"></i></button>
+                </div>
+                
+                <div class="category-filter">
+                    <select id="category-filter">
+                        <option value="">Todas las categorías</option>
+                        <option value="Oración">Oración</option>
+                        <option value="Comunidad">Comunidad</option>
+                        <option value="Conversión">Conversión</option>
+                        <option value="Biblia">Biblia</option>
+                        <option value="Retiros">Retiros</option>
+                        <option value="Otro">Otro</option>
+                    </select>
+                </div>
+                
+                <div class="tag-filter">
+                    <div class="tag-cloud">
+                        <% if (tags && tags.length > 0) { %>
+                            <% tags.forEach(tag => { %>
+                                <span class="filter-tag" data-tag="<%= tag %>"><%= tag %></span>
+                            <% }); %>
+                        <% } else { %>
+                            <span class="no-tags">No hay etiquetas disponibles</span>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================= -->
+    <!-- REFLECTIONS CONTENT SECTION -->
+    <!-- ============================================= -->
+    <section class="section reflections-content">
+        <div class="container">
+            <div class="reflections-grid" id="reflections-container">
+                <% if (reflections && reflections.length > 0) { %>
+                    <% reflections.forEach(reflection => { %>
+                        <div class="reflection-card">
+                            <div class="reflection-image">
+                                <% if (reflection.images && reflection.images.length > 0) { %>
+                                    <img src="<%= reflection.images[0] %>" alt="<%= reflection.title %>">
+                                <% } else { %>
+                                    <!-- Default image if none provided -->
+                                    <div class="default-image"></div>
+                                <% } %>
+                            </div>
+                            <div class="reflection-body">
+                                <div class="reflection-tags">
+                                    <% if (reflection.tags && reflection.tags.length > 0) { %>
+                                        <% reflection.tags.slice(0, 3).forEach(tag => { %>
+                                            <span class="reflection-tag"><%= tag %></span>
+                                        <% }); %>
+                                    <% } %>
+                                    <span class="reflection-category"><%= reflection.category %></span>
+                                </div>
+                                <h3 class="reflection-title"><%= reflection.title %></h3>
+                                <p class="reflection-author">Por <%= reflection.author || 'Emaús' %></p>
+                                <p class="reflection-excerpt">
+                                    <%= reflection.body.replace(/(<([^>]+)>)/gi, '').replace(/\n/g, ' ').substring(0, 150).trim() %>...
+                                </p>
+                                <div class="reflection-meta">
+                                    <span><i class="far fa-calendar"></i> <%= new Date(reflection.createdAt).toLocaleDateString() %></span>
+                                    <a href="/reflections/<%= reflection._id %>" class="btn btn-outline">Leer más</a>
+                                </div>
+                            </div>
+                        </div>
+                    <% }); %>
+                <% } else { %>
+                    <div class="no-reflections">
+                        <p>No hay reflexiones disponibles en este momento.</p>
+                    </div>
+                <% } %>
+            </div>
+            
+            <!-- Pagination -->
+            <% if (totalPages > 1) { %>
+                <div class="pagination">
+                    <% if (currentPage > 1) { %>
+                        <a href="/reflections?page=<%= currentPage - 1 %><%= categoryFilter ? '&category=' + categoryFilter : '' %><%= tagFilter ? '&tag=' + tagFilter : '' %><%= searchQuery ? '&search=' + searchQuery : '' %>" class="pagination-prev">
+                            <i class="fas fa-chevron-left"></i> Anterior
+                        </a>
+                    <% } %>
+                    
+                    <div class="pagination-numbers">
+                        <% for(let i = 1; i <= totalPages; i++) { %>
+                            <a href="/reflections?page=<%= i %><%= categoryFilter ? '&category=' + categoryFilter : '' %><%= tagFilter ? '&tag=' + tagFilter : '' %><%= searchQuery ? '&search=' + searchQuery : '' %>" 
+                               class="pagination-number <%= i === currentPage ? 'active' : '' %>">
+                                <%= i %>
+                            </a>
+                        <% } %>
+                    </div>
+                    
+                    <% if (currentPage < totalPages) { %>
+                        <a href="/reflections?page=<%= currentPage + 1 %><%= categoryFilter ? '&category=' + categoryFilter : '' %><%= tagFilter ? '&tag=' + tagFilter : '' %><%= searchQuery ? '&search=' + searchQuery : '' %>" class="pagination-next">
+                            Siguiente <i class="fas fa-chevron-right"></i>
+                        </a>
+                    <% } %>
+                </div>
+            <% } %>
+        </div>
+    </section>
+    
+    <!-- Footer include -->
+    <%- include('../includes/footer') %>
+    
+    <!-- ============================================= -->
+    <!-- SCRIPTS -->
+    <!-- ============================================= -->
+    <script src="/JS/nav.js"></script>
+    <script>
+        // Filter functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const searchInput = document.getElementById('search-reflections');
+            const searchBtn = document.getElementById('search-btn');
+            const categoryFilter = document.getElementById('category-filter');
+            const tagElements = document.querySelectorAll('.filter-tag');
+            
+            // Search functionality
+            searchBtn.addEventListener('click', function() {
+                applyFilters();
+            });
+            
+            searchInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    applyFilters();
+                }
+            });
+            
+            // Category filter
+            categoryFilter.addEventListener('change', function() {
+                applyFilters();
+            });
+            
+            // Tag filters
+            tagElements.forEach(tag => {
+                tag.addEventListener('click', function() {
+                    // Toggle active class
+                    this.classList.toggle('active');
+                    applyFilters();
+                });
+            });
+            
+            // Apply all filters
+            function applyFilters() {
+                const searchTerm = searchInput.value.trim();
+                const category = categoryFilter.value;
+                const activeTags = Array.from(document.querySelectorAll('.filter-tag.active'))
+                    .map(tag => tag.dataset.tag);
+                
+                // Build query string
+                let queryParams = [];
+                
+                if (searchTerm) {
+                    queryParams.push(`search=${encodeURIComponent(searchTerm)}`);
+                }
+                
+                if (category) {
+                    queryParams.push(`category=${encodeURIComponent(category)}`);
+                }
+                
+                if (activeTags.length > 0) {
+                    activeTags.forEach(tag => {
+                        queryParams.push(`tags=${encodeURIComponent(tag)}`);
+                    });
+                }
+                
+                // Redirect with filters
+                const queryString = queryParams.length > 0 ? `?${queryParams.join('&')}` : '';
+                window.location.href = `/reflections${queryString}`;
+            }
+        });
+    </script>
+</body>
+</html>

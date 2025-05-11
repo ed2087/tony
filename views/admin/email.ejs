@@ -1,0 +1,215 @@
+<!-- views/admin/email.ejs -->
+<%- include('../includes/head') %>
+<link rel="stylesheet" href="/CSS/cms.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav>
+        <button data-section="dashboard">Dashboard</button>
+        <button data-section="announcements">Anuncios</button>
+        <button data-section="reflections">Reflexiones</button>
+        <button data-section="events">Eventos</button>
+        <button data-section="testimonials">Testimonios</button>
+        <button class="active" data-section="emails">Correos</button>
+        <button data-section="users">Usuarios</button>
+    </nav>
+    
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+    
+    <!-- Email Management Section -->
+    <section id="emails" class="active">
+        <h2>Gestión de Correos</h2>
+        
+        <!-- Email Tabs -->
+        <div class="tabs">
+            <button class="tab active" id="mass-email-tab">Correo Masivo</button>
+            <button class="tab" id="single-email-tab">Correo Individual</button>
+            <button class="tab" id="templates-tab">Plantillas</button>
+            <button class="tab" id="logs-tab">Historial</button>
+        </div>
+        
+        <!-- Mass Email Form -->
+        <div class="tab-content active" id="mass-email-content">
+            <form id="mass-email-form">
+                <div class="form-group">
+                    <label>Destinatarios:</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="radio" name="filter" value="all" id="filter-all" checked>
+                            <label for="filter-all">Todos los usuarios</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="radio" name="filter" value="active" id="filter-active">
+                            <label for="filter-active">Usuarios activos</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="radio" name="filter" value="members" id="filter-members">
+                            <label for="filter-members">Miembros</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="radio" name="filter" value="new" id="filter-new">
+                            <label for="filter-new">Nuevos usuarios (último mes)</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="mass-email-template">Usar plantilla (opcional):</label>
+                    <select id="mass-email-template">
+                        <option value="">Seleccionar plantilla</option>
+                        <% templates.forEach(template => { %>
+                        <option value="<%= template._id %>"><%= template.name %></option>
+                        <% }); %>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="mass-email-subject">Asunto:</label>
+                    <input type="text" id="mass-email-subject" placeholder="Escriba el asunto" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="mass-email-body">Mensaje:</label>
+                    <textarea id="mass-email-body" rows="10" placeholder="Escriba el mensaje" required></textarea>
+                    <small>Variables disponibles: {firstName}, {lastName}, {email}</small>
+                </div>
+                
+                <div class="form-group">
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="personalize" checked>
+                        <label for="personalize">Personalizar para cada destinatario</label>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn success">Enviar Correo Masivo</button>
+            </form>
+        </div>
+        
+        <!-- Single Email Form -->
+        <div class="tab-content" id="single-email-content">
+            <form id="single-email-form">
+                <div class="form-group">
+                    <label for="single-email-user">Destinatario:</label>
+                    <select id="single-email-user" required>
+                        <option value="">Seleccionar usuario</option>
+                        <!-- User options will be loaded via AJAX -->
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="single-email-template">Usar plantilla (opcional):</label>
+                    <select id="single-email-template">
+                        <option value="">Seleccionar plantilla</option>
+                        <% templates.forEach(template => { %>
+                        <option value="<%= template._id %>"><%= template.name %></option>
+                        <% }); %>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="single-email-subject">Asunto:</label>
+                    <input type="text" id="single-email-subject" placeholder="Escriba el asunto" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="single-email-body">Mensaje:</label>
+                    <textarea id="single-email-body" rows="10" placeholder="Escriba el mensaje" required></textarea>
+                    <small>Variables disponibles: {firstName}, {lastName}, {email}</small>
+                </div>
+                
+                <button type="submit" class="btn success">Enviar Correo</button>
+            </form>
+        </div>
+        
+        <!-- Email Templates -->
+        <div class="tab-content" id="templates-content">
+            <div class="action-bar">
+                <button id="new-template-btn" class="btn primary">Nueva Plantilla</button>
+            </div>
+            
+            <div id="templates-list" class="grid">
+                <!-- Templates will be loaded via AJAX -->
+            </div>
+            
+            <!-- Template Form (hidden by default) -->
+            <div id="template-form-container" style="display: none;">
+                <form id="template-form">
+                    <h3 id="template-form-title">Nueva Plantilla</h3>
+                    <input type="hidden" id="template-id">
+                    
+                    <div class="form-group">
+                        <label for="template-name">Nombre:</label>
+                        <input type="text" id="template-name" placeholder="Nombre de la plantilla" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="template-category">Categoría:</label>
+                        <select id="template-category">
+                            <option value="General">General</option>
+                            <option value="Eventos">Eventos</option>
+                            <option value="Anuncios">Anuncios</option>
+                            <option value="Bienvenida">Bienvenida</option>
+                            <option value="Otro">Otro</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="template-subject">Asunto:</label>
+                        <input type="text" id="template-subject" placeholder="Asunto del correo" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="template-body">Contenido:</label>
+                        <textarea id="template-body" rows="10" placeholder="Contenido del correo" required></textarea>
+                        <small>Variables disponibles: {firstName}, {lastName}, {email}</small>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="button" id="cancel-template-btn" class="btn">Cancelar</button>
+                        <button type="submit" class="btn success">Guardar Plantilla</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Email Logs -->
+        <div class="tab-content" id="logs-content">
+            <h3>Historial de Correos Enviados</h3>
+            
+            <div id="logs-list">
+                <% if(recentLogs && recentLogs.length > 0) { %>
+                    <% recentLogs.forEach(log => { %>
+                        <div class="log-item">
+                            <div class="log-header">
+                                <h4><%= log.subject %></h4>
+                                <span class="log-date"><%= new Date(log.sentAt).toLocaleString() %></span>
+                            </div>
+                            <div class="log-details">
+                                <div class="log-recipients">
+                                    <strong>Destinatarios:</strong> <%= log.recipientCount %> 
+                                    <% if(log.recipientCount <= 3) { %>
+                                        (<%= log.recipients.join(', ') %>)
+                                    <% } %>
+                                </div>
+                                <div class="log-status">
+                                    <strong>Estado:</strong> 
+                                    <span class="status-<%= log.status %>">
+                                        <%= log.status === 'sent' ? 'Enviado' : 
+                                           log.status === 'partial' ? 'Envío parcial' : 
+                                           log.status === 'failed' ? 'Fallido' : 'En cola' %>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    <% }); %>
+                <% } else { %>
+                    <p>No hay registros de correos enviados.</p>
+                <% } %>
+            </div>
+        </div>
+    </section>
+
+    <script src="/JS/email.js"></script>
+</body>
+</html>

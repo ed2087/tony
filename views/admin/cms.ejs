@@ -1,0 +1,843 @@
+<!-- views/admin/email.ejs -->
+<%- include('../includes/head') %>
+<link rel="stylesheet" href="../CSS/cms-enhanced.css">
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+
+<link rel="stylesheet" href="https://unpkg.com/easymde/dist/easymde.min.css">
+<script src="https://unpkg.com/easymde/dist/easymde.min.js"></script>
+
+
+</head>
+<body>
+
+    <!-- Navigation -->
+    <nav>
+        <button class="active" data-section="dashboard">Dashboard</button>
+        <button data-section="announcements">Anuncios</button>
+        <button data-section="reflections">Reflexiones</button>
+        <button data-section="events">Eventos</button>
+        <button data-section="testimonials">Testimonios</button>
+        <!-- <button data-section="emails">Correos</button> -->
+        <button data-section="comments">Comentarios</button>
+        <button data-section="users">Usuarios</button>
+    </nav>
+
+    <script>
+
+        //call it early
+        function showSection() {}
+
+        // Navigation button click handling
+        document.querySelectorAll('nav button').forEach(button => {
+            button.addEventListener('click', function () {
+                const sectionId = this.dataset.section;
+                showSection(sectionId); // This calls the real logic
+            });
+        });
+
+    </script>
+
+    
+    
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+    
+    <!-- Dashboard Section -->
+    <section id="dashboard" class="active">
+        <h2>Panel de Control</h2>
+        
+        <div class="stats">
+            <div class="stat-card">
+                <h3>Anuncios</h3>
+                <div class="value" id="announcements-count">
+                    <%= announcements ? announcements.length : 0 %>
+                </div>
+                <p>Publicaciones activas</p>
+            </div>
+            <div class="stat-card">
+                <h3>Reflexiones</h3>
+                <div class="value" id="reflections-count">
+                    <%= reflections ? reflections.length : 0 %>
+                </div>
+                <p>Total compartidas</p>
+            </div>
+            <div class="stat-card">
+                <h3>Eventos</h3>
+                <div class="value" id="events-count">
+                    <%= events ? events.filter(e => new Date(e.date) >= new Date()).length : 0 %>
+                </div>
+                <p>Próximos encuentros</p>
+            </div>
+            <div class="stat-card">
+                <h3>Testimonios</h3>
+                <div class="value" id="testimonials-count">
+                    <%= testimonials ? testimonials.length : 0 %>
+                </div>
+                <p>Historias compartidas</p>
+            </div>
+            <div class="stat-card">
+                <h3>Usuarios</h3>
+                <div class="value" id="users-count">
+                    <%= users ? users.filter(u => u.isActive).length : 0 %>
+                </div>
+                <p>Miembros activos</p>
+            </div>
+        </div>
+        
+        <!-- Recent Activity -->
+        <h3>Actividad Reciente</h3>
+        <div class="recent-activity">
+            <!-- Most recent comments pending approval -->
+            <% if(pendingComments && pendingComments.length > 0) { %>
+            <div class="card">
+                <h3>Comentarios Pendientes</h3>
+                <p><%= pendingComments.length %> comentarios necesitan aprobación</p>
+                <div class="card-actions">
+                    <button class="primary" onclick="showSection('comments')">Ver Comentarios</button>
+                </div>
+            </div>
+            <% } %>
+            
+            <!-- Upcoming events (closest ones) -->
+            <% 
+            if(events && events.length > 0) { 
+                const upcomingEvents = events.filter(e => new Date(e.date) >= new Date());
+                upcomingEvents.sort((a, b) => new Date(a.date) - new Date(b.date));
+                const nextEvent = upcomingEvents[0];
+                if(nextEvent) {
+            %>
+            <div class="card">
+                <h3>Próximo Evento</h3>
+                <p><strong><%= nextEvent.title %></strong></p>
+                <p><%= new Date(nextEvent.date).toLocaleDateString() %> - <%= nextEvent.location %></p>
+                <div class="card-actions">
+                    <button class="primary" onclick="showSection('events')">Ver Eventos</button>
+                </div>
+            </div>
+            <% }} %>
+            
+            <!-- Recent announcements -->
+            <% 
+            if(announcements && announcements.length > 0) { 
+                announcements.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+                const latestAnnouncement = announcements[0];
+                if(latestAnnouncement) {
+            %>
+            <div class="card">
+                <h3>Último Anuncio</h3>
+                <p><strong><%= latestAnnouncement.title %></strong></p>
+                <p><%= latestAnnouncement.body.substring(0, 100) %>...</p>
+                <div class="card-actions">
+                    <button class="primary" onclick="showSection('announcements')">Ver Anuncios</button>
+                </div>
+            </div>
+            <% }} %>
+        </div>
+    </section>
+    
+    <!-- Announcements Section -->
+    <section id="announcements">
+        <h2>Anuncios</h2>
+        
+        <div class="search-bar">
+            <input type="search" id="announcements-search" placeholder="Buscar anuncios...">
+        </div>
+        
+        <form id="announcement-form">
+            <h3>Publicar Nuevo Anuncio</h3>
+            
+            <div class="form-group">
+                <label for="announcement-title">Título:</label>
+                <input type="text" id="announcement-title" placeholder="Título del anuncio" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="announcement-body">Contenido:</label>
+                <textarea id="announcement-body" name="body" placeholder="Texto del anuncio" required></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label for="announcement-date">Fecha de Expiración (opcional):</label>
+                <input type="datetime-local" id="announcement-date">
+                <small>Deje en blanco si el anuncio no tiene fecha de expiración</small>
+            </div>
+            
+            <div class="form-group">
+                <div class="checkbox-item">
+                    <input type="checkbox" id="announcement-pinned">
+                    <label for="announcement-pinned">Destacar anuncio</label>
+                </div>
+            </div>
+
+            <button type="submit" class="success">Publicar Anuncio</button>
+        </form>
+        
+        <h3>Anuncios Publicados</h3>
+        <div id="announcements-list">
+            <!-- Announcements will be loaded here -->
+            <div class="loading">Cargando anuncios...</div>
+        </div>
+    </section>
+    
+    <!-- Reflections Section -->
+    <section id="reflections">
+        <h2>Reflexiones</h2>
+        
+        <div class="search-bar">
+            <input type="search" id="reflections-search" placeholder="Buscar reflexiones por título o etiquetas...">
+        </div>
+        
+        <form id="reflection-form">
+            <h3>Publicar Nueva Reflexión</h3>
+            
+            <div class="form-group">
+                <label for="reflection-title">Título:</label>
+                <input type="text" id="reflection-title" placeholder="Título de la reflexión" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="reflection-category">Categoría:</label>
+                <select id="reflection-category" required>
+                    <option value="">Seleccionar categoría</option>
+                    <option value="Oración">Oración</option>
+                    <option value="Comunidad">Comunidad</option>
+                    <option value="Conversión">Conversión</option>
+                    <option value="Biblia">Biblia</option>
+                    <option value="Retiros">Retiros</option>
+                    <option value="Otro">Otro</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="reflection-body">Contenido:</label>
+                <textarea id="reflection-body" name="body" placeholder="Texto de la reflexión" required></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label for="reflection-tags">Etiquetas:</label>
+                <input type="text" id="reflection-tags" placeholder="Etiquetas separadas por comas">
+                <small>Ejemplo: fe, esperanza, caridad</small>
+            </div>
+            
+            <div class="form-group">
+                <label for="reflection-image1">Imagen 1 (opcional):</label>
+                <input type="text" id="reflection-image1" placeholder="URL de la imagen">
+            </div>
+            
+            <div class="form-group">
+                <label for="reflection-image2">Imagen 2 (opcional):</label>
+                <input type="text" id="reflection-image2" placeholder="URL de la imagen">
+            </div>
+            
+            <div class="form-group">
+                <label for="reflection-image3">Imagen 3 (opcional):</label>
+                <input type="text" id="reflection-image3" placeholder="URL de la imagen">
+            </div>
+            
+            <div class="form-group">
+                <label>Formato:</label>
+                <div class="checkbox-item">
+                    <input type="radio" name="bodyFormat" id="format-markdown" value="markdown" checked>
+                    <label for="format-markdown">Markdown</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="radio" name="bodyFormat" id="format-plain" value="plain">
+                    <label for="format-plain">Texto Plano</label>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <div class="checkbox-item">
+                    <input type="checkbox" id="reflection-published" checked>
+                    <label for="reflection-published">Publicar inmediatamente</label>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <div class="checkbox-item">
+                    <input type="checkbox" id="reflection-pinned">
+                    <label for="reflection-pinned">Destacar reflexión</label>
+                </div>
+            </div>
+            
+            <button type="submit" class="success">Publicar Reflexión</button>
+        </form>
+        
+        <h3>Reflexiones Publicadas</h3>
+        <div id="reflections-list" class="grid">
+            <!-- Reflections will be loaded here -->
+            <div class="loading">Cargando reflexiones...</div>
+        </div>
+    </section>
+    
+    <!-- Events Section -->
+    <section id="events">
+        <h2>Eventos</h2>
+        
+        <div class="search-bar">
+            <input type="search" id="events-search" placeholder="Buscar eventos por título o ubicación...">
+        </div>
+        
+        <form id="event-form">
+            <h3>Crear Nuevo Evento</h3>
+            
+            <div class="form-group">
+                <label for="event-title">Título:</label>
+                <input type="text" id="event-title" placeholder="Título del evento" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="event-type">Tipo de Evento:</label>
+                <select id="event-type" required>
+                    <option value="">Seleccionar tipo</option>
+                    <option value="Retiro">Retiro</option>
+                    <option value="Encuentro">Encuentro</option>
+                    <option value="Taller">Taller</option>
+                    <option value="Misa">Misa</option>
+                    <option value="Otro">Otro</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="event-date">Fecha:</label>
+                <input type="date" id="event-date" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="event-time">Hora (opcional):</label>
+                <input type="time" id="event-time">
+            </div>
+            
+            <div class="form-group">
+                <label for="event-location">Ubicación:</label>
+                <input type="text" id="event-location" placeholder="Lugar del evento" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="event-description">Descripción:</label>
+                <textarea id="event-description" name="body" placeholder="Descripción detallada del evento" required></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label for="event-image">Imagen (opcional):</label>
+                <input type="text" id="event-image" placeholder="URL de la imagen">
+            </div>
+            
+            <div class="form-group">
+                <label for="event-registration">URL de Inscripción (opcional):</label>
+                <input type="text" id="event-registration" placeholder="URL para inscribirse">
+            </div>
+            
+            <div class="form-group">
+                <label for="event-deadline">Fecha Límite de Inscripción (opcional):</label>
+                <input type="date" id="event-deadline">
+            </div>
+            
+            <div class="form-group">
+                <label for="event-capacity">Capacidad (opcional):</label>
+                <input type="number" id="event-capacity" placeholder="Número máximo de participantes">
+            </div>
+            
+            <div class="form-group">
+                <div class="checkbox-item">
+                    <input type="checkbox" id="event-featured">
+                    <label for="event-featured">Evento destacado</label>
+                </div>
+            </div>
+            
+            <button type="submit" class="success">Crear Evento</button>
+        </form>
+        
+        <h3>Próximos Eventos</h3>
+        <div id="events-list" class="grid">
+            <!-- Events will be loaded here -->
+            <div class="loading">Cargando eventos...</div>
+        </div>
+        
+        <h3>Eventos Pasados</h3>
+        <div id="past-events-list" class="grid">
+            <!-- Past events will be loaded here -->
+            <div class="loading">Cargando eventos pasados...</div>
+        </div>
+    </section>
+    
+    <!-- Testimonials Section -->
+    <section id="testimonials">
+        <h2>Testimonios</h2>
+        
+        <div class="search-bar">
+            <input type="search" id="testimonials-search" placeholder="Buscar testimonios...">
+        </div>
+        
+        <form id="testimonial-form">
+            <h3>Publicar Nuevo Testimonio</h3>
+            
+            <div class="form-group">
+                <label for="testimonial-author">Autor:</label>
+                <select id="testimonial-author" required>
+                    <option value="">Seleccionar usuario</option>
+                    <!-- Users will be loaded dynamically -->
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="testimonial-author-manual">Nombre del Autor (opcional):</label>
+                <input type="text" id="testimonial-author-manual" placeholder="Solo si no es un usuario registrado">
+                <small>Utilice este campo solo si la persona no tiene cuenta en el sistema</small>
+            </div>
+            
+            <div class="form-group">
+                <label for="testimonial-title">Título:</label>
+                <input type="text" id="testimonial-title" placeholder="Título del testimonio" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="testimonial-body">Contenido:</label>
+                <textarea id="testimonial-body" name="body" placeholder="Texto del testimonio" required></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label for="testimonial-image">Imagen (opcional):</label>
+                <input type="text" id="testimonial-image" placeholder="URL de la imagen">
+            </div>
+            
+            <div class="form-group">
+                <div class="checkbox-item">
+                    <input type="checkbox" id="testimonial-published" checked>
+                    <label for="testimonial-published">Publicar inmediatamente</label>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <div class="checkbox-item">
+                    <input type="checkbox" id="testimonial-featured">
+                    <label for="testimonial-featured">Destacar testimonio</label>
+                </div>
+            </div>
+            
+            <button type="submit" class="success">Publicar Testimonio</button>
+        </form>
+        
+        <h3>Testimonios Publicados</h3>
+        <div id="testimonials-list" class="grid">
+            <!-- Testimonials will be loaded here -->
+            <div class="loading">Cargando testimonios...</div>
+        </div>
+    </section>
+    
+    <!-- Email Section -->
+    <section id="emails">
+        <h2>Gestión de Correos</h2>
+        
+        <!-- Email Tabs -->
+        <div class="tabs">
+            <button class="tab active" id="mass-email-tab">Correo Masivo</button>
+            <button class="tab" id="single-email-tab">Correo Individual</button>
+            <button class="tab" id="templates-tab">Plantillas</button>
+            <button class="tab" id="logs-tab">Historial</button>
+        </div>
+        
+        <!-- Mass Email Form -->
+        <div class="tab-content active" id="mass-email-content">
+            <form id="mass-email-form">
+                <div class="form-group">
+                    <label>Destinatarios:</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="radio" name="filter" value="all" id="filter-all" checked>
+                            <label for="filter-all">Todos los usuarios</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="radio" name="filter" value="active" id="filter-active">
+                            <label for="filter-active">Usuarios activos</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="radio" name="filter" value="members" id="filter-members">
+                            <label for="filter-members">Miembros</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="radio" name="filter" value="new" id="filter-new">
+                            <label for="filter-new">Nuevos usuarios (último mes)</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="mass-email-template">Usar plantilla (opcional):</label>
+                    <select id="mass-email-template">
+                        <option value="">Seleccionar plantilla</option>
+                        <!-- Templates will be loaded dynamically -->
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="mass-email-subject">Asunto:</label>
+                    <input type="text" id="mass-email-subject" placeholder="Escriba el asunto" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="mass-email-body">Mensaje:</label>
+                    <textarea id="mass-email-body" name="body" rows="10" placeholder="Escriba el mensaje" required></textarea>
+                    <small>Variables disponibles: {firstName}, {lastName}, {email}</small>
+                </div>
+                
+                <div class="form-group">
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="personalize" checked>
+                        <label for="personalize">Personalizar para cada destinatario</label>
+                    </div>
+                </div>
+                
+                <button type="submit" class="success">Enviar Correo Masivo</button>
+            </form>
+        </div>
+        
+        <!-- Single Email Form -->
+        <div class="tab-content" id="single-email-content">
+            <form id="single-email-form">
+                <div class="form-group">
+                    <label for="single-email-user">Destinatario:</label>
+                    <select id="single-email-user" required>
+                        <option value="">Seleccionar usuario</option>
+                        <!-- Users will be loaded dynamically -->
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="single-email-template">Usar plantilla (opcional):</label>
+                    <select id="single-email-template">
+                        <option value="">Seleccionar plantilla</option>
+                        <!-- Templates will be loaded dynamically -->
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="single-email-subject">Asunto:</label>
+                    <input type="text" id="single-email-subject" placeholder="Escriba el asunto" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="single-email-body">Mensaje:</label>
+                    <textarea id="single-email-body" name="body" rows="10" placeholder="Escriba el mensaje" required></textarea>
+                    <small>Variables disponibles: {firstName}, {lastName}, {email}</small>
+                </div>
+                
+                <button type="submit" class="success">Enviar Correo</button>
+            </form>
+        </div>
+        
+        <!-- Email Templates -->
+        <div class="tab-content" id="templates-content">
+            <div class="action-bar">
+                <button id="new-template-btn" class="success">Nueva Plantilla</button>
+            </div>
+            
+            <div id="templates-list" class="grid">
+                <!-- Templates will be loaded dynamically -->
+                <div class="loading">Cargando plantillas...</div>
+            </div>
+            
+            <!-- Template Form (hidden by default) -->
+            <div id="template-form-container" style="display: none;">
+                <form id="template-form">
+                    <h3 id="template-form-title">Nueva Plantilla</h3>
+                    <input type="hidden" id="template-id">
+                    
+                    <div class="form-group">
+                        <label for="template-name">Nombre:</label>
+                        <input type="text" id="template-name" placeholder="Nombre de la plantilla" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="template-category">Categoría:</label>
+                        <select id="template-category">
+                            <option value="General">General</option>
+                            <option value="Eventos">Eventos</option>
+                            <option value="Anuncios">Anuncios</option>
+                            <option value="Bienvenida">Bienvenida</option>
+                            <option value="Otro">Otro</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="template-subject">Asunto:</label>
+                        <input type="text" id="template-subject" placeholder="Asunto del correo" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="template-body">Contenido:</label>
+                        <textarea id="template-body" name="body" rows="10" placeholder="Contenido del correo" required></textarea>
+                        <small>Variables disponibles: {firstName}, {lastName}, {email}</small>
+                    </div>
+                    
+                    <div class="btn-group">
+                        <button type="button" id="cancel-template-btn" class="secondary">Cancelar</button>
+                        <button type="submit" class="success">Guardar Plantilla</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Email Logs -->
+        <div class="tab-content" id="logs-content">
+            <h3>Historial de Correos Enviados</h3>
+            
+            <div id="logs-list">
+                <!-- Logs will be loaded dynamically -->
+                <div class="loading">Cargando historial...</div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Comments Management Section -->
+    <section id="comments">
+        <h2>Gestión de Comentarios</h2>
+        
+        <div class="tabs">
+            <button class="tab active" id="pending-comments-tab">Pendientes</button>
+            <button class="tab" id="approved-comments-tab">Aprobados</button>
+            <button class="tab" id="all-comments-tab">Todos</button>
+        </div>
+        
+        <!-- Pending Comments -->
+        <div class="tab-content active" id="pending-comments-content">
+            <div id="pending-comments-list">
+                <!-- Pending comments will be loaded here -->
+                <div class="loading">Cargando comentarios pendientes...</div>
+            </div>
+        </div>
+        
+        <!-- Approved Comments -->
+        <div class="tab-content" id="approved-comments-content">
+            <div class="search-bar">
+                <input type="search" id="approved-comments-search" placeholder="Buscar en comentarios aprobados...">
+            </div>
+            
+            <div id="approved-comments-list">
+                <!-- Approved comments will be loaded here -->
+                <div class="loading">Cargando comentarios aprobados...</div>
+            </div>
+        </div>
+        
+        <!-- All Comments -->
+        <div class="tab-content" id="all-comments-content">
+            <div class="search-bar">
+                <input type="search" id="all-comments-search" placeholder="Buscar en todos los comentarios...">
+            </div>
+            
+            <div id="all-comments-list">
+                <!-- All comments will be loaded here -->
+                <div class="loading">Cargando todos los comentarios...</div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- User Management Section -->
+    <section id="users">
+        <h2>Gestión de Usuarios</h2>
+        
+        <div class="search-bar">
+            <input type="search" id="users-search" placeholder="Buscar usuarios por nombre o correo...">
+        </div>
+        
+        <div class="tabs">
+            <button class="tab active" id="all-users-tab">Todos</button>
+            <button class="tab" id="active-users-tab">Activos</button>
+            <button class="tab" id="inactive-users-tab">Inactivos</button>
+            <button class="tab" id="new-users-tab">Nuevos</button>
+        </div>
+        
+        <div class="tab-content active" id="all-users-content">
+            <div id="all-users-list">
+                <!-- Users will be loaded here -->
+                <div class="loading">Cargando usuarios...</div>
+            </div>
+        </div>
+        
+        <div class="tab-content" id="active-users-content">
+            <div id="active-users-list">
+                <!-- Active users will be loaded here -->
+                <div class="loading">Cargando usuarios activos...</div>
+            </div>
+        </div>
+        
+        <div class="tab-content" id="inactive-users-content">
+            <div id="inactive-users-list">
+                <!-- Inactive users will be loaded here -->
+                <div class="loading">Cargando usuarios inactivos...</div>
+            </div>
+        </div>
+        
+        <div class="tab-content" id="new-users-content">
+            <div id="new-users-list">
+                <!-- New users will be loaded here -->
+                <div class="loading">Cargando usuarios nuevos...</div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Accessibility Controls -->
+    <div class="accessibility-controls" style="position: fixed; bottom: 20px; right: 20px; background: white; padding: 10px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+        <div class="checkbox-item">
+            <input type="checkbox" id="high-contrast-mode">
+            <label for="high-contrast-mode">Alto contraste</label>
+        </div>
+        <div class="checkbox-item">
+            <input type="checkbox" id="large-text-mode">
+            <label for="large-text-mode">Texto grande</label>
+        </div>
+    </div>
+
+    <!-- Enhanced JavaScript -->
+    <script src="../JS/cms//utils.js"></script>
+    <script src="../JS/cms//api.js"></script>
+    <script src="../JS/cms/sections/dashboard.js"></script>
+    <script src="../JS/cms/sections/announcements.js"></script>
+    <script src="../JS/cms/sections/reflections.js"></script>
+    <script src="../JS/cms/sections/events.js"></script>
+    <script src="../JS/cms/sections/testimonials.js"></script>
+    <script src="../JS/cms/sections/comments.js"></script>
+    <script src="../JS/cms/sections/emails.js"></script>
+    <script src="../JS/cms/sections/users.js"></script>
+    <script src="../JS/cms/accessibility.js"></script>
+    <script src="../JS/cms/main.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  window.editors = window.editors || {};
+  
+  const mdeElements = [
+    { id: "reflection-body", maxLength: 5000 },
+    { id: "event-description", maxLength: 3000 },
+    { id: "announcement-body", maxLength: 1000 },
+    { id: "mass-email-body", maxLength: 3000 },
+    { id: "single-email-body", maxLength: 3000 },
+    { id: "template-body", maxLength: 3000 },
+    { id: "testimonial-body", maxLength: 2000 }
+  ];
+  
+  mdeElements.forEach(item => {
+    const element = document.getElementById(item.id);
+    if (!element) return;
+
+    if (element.hasAttribute('required')) {
+      element.removeAttribute('required');
+    }
+
+    const editor = new EasyMDE({
+      element: element,
+      placeholder: "Escribe aquí...",
+      spellChecker: false,
+      status: ["lines", "words", "cursor"],
+      toolbar: [
+        "bold", "italic", "heading", "|",
+        "quote", "unordered-list", "ordered-list", "|",
+        "link", "preview", "guide"
+      ]
+    });
+
+    window.editors[item.id] = editor;
+
+    // ✅ Sync textarea value live
+    editor.codemirror.on('change', () => {
+      element.value = editor.value();
+    });
+
+    if (item.maxLength) {
+      const editorElement = editor.codemirror.getWrapperElement().parentNode;
+      const countElement = document.createElement('div');
+      countElement.className = 'character-count';
+      countElement.style.fontSize = '0.8em';
+      countElement.style.marginTop = '5px';
+      editorElement.appendChild(countElement);
+
+      editor.codemirror.on('change', () => {
+        const content = editor.value();
+        countElement.textContent = `${content.length}/${item.maxLength} caracteres`;
+        countElement.style.color = content.length > item.maxLength ? 'red' : 'green';
+      });
+
+      const content = editor.value();
+      countElement.textContent = `${content.length}/${item.maxLength} caracteres`;
+      countElement.style.color = content.length > item.maxLength ? 'red' : 'green';
+    }
+  });
+
+  document.querySelectorAll('form').forEach(form => {
+    form.addEventListener('submit', function(e) {
+      let validationFailed = false;
+
+      const textareas = form.querySelectorAll('textarea');
+
+      textareas.forEach(textarea => {
+        const id = textarea.id;
+
+        if (window.editors && window.editors[id]) {
+          const editor = window.editors[id];
+          const content = editor.value();
+
+          if (textarea.dataset.wasRequired === 'true' && !content.trim()) {
+            e.preventDefault();
+            validationFailed = true;
+
+            if (typeof showToast === 'function') {
+              showToast('Por favor complete todos los campos requeridos.', 'error');
+            } else {
+              alert('Por favor complete todos los campos requeridos.');
+            }
+
+            const editorEl = editor.codemirror.getWrapperElement();
+            editorEl.style.border = '1px solid #ff3333';
+            editorEl.style.boxShadow = '0 0 5px rgba(255, 51, 51, 0.5)';
+
+            setTimeout(() => {
+              editorEl.style.border = '';
+              editorEl.style.boxShadow = '';
+            }, 2000);
+
+            return false;
+          }
+
+          const editorConfig = mdeElements.find(item => item.id === id);
+
+          if (editorConfig && editorConfig.maxLength && content.length > editorConfig.maxLength) {
+            e.preventDefault();
+            validationFailed = true;
+
+            if (typeof showToast === 'function') {
+              showToast(`El contenido del campo excede el límite de ${editorConfig.maxLength} caracteres.`, 'error');
+            } else {
+              alert(`El contenido del campo excede el límite de ${editorConfig.maxLength} caracteres.`);
+            }
+
+            editor.codemirror.focus();
+            return false;
+          }
+
+          textarea.value = content;
+        }
+      });
+
+      if (validationFailed) {
+        return false;
+      }
+    });
+  });
+
+  setTimeout(() => {
+    document.querySelectorAll('textarea[required]').forEach(textarea => {
+      if (textarea.style.display === 'none') {
+        textarea.dataset.wasRequired = 'true';
+        textarea.removeAttribute('required');
+      }
+    });
+  }, 100);
+});
+</script>
+
+
+
+    
+</body>
+</html>

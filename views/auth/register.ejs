@@ -1,0 +1,96 @@
+    <%- include('../includes/head') %>
+    <link rel="stylesheet" href="/CSS/auth.css">
+</head>
+<body>
+
+    <!-- Header include -->
+    <%- include('../includes/header') %>
+
+    <!-- ============================================= -->
+    <!-- REGISTER FORM SECTION -->
+    <!-- ============================================= -->
+    <main class="auth-container">
+        <h1 class="auth-title">Crea tu Cuenta</h1>
+        <p class="auth-subtitle">Únete a la comunidad de Emaús</p>
+
+        <form id="registerForm" class="auth-form">
+
+            <input type="text" name="firstName" placeholder="Nombre" required>
+            <input type="text" name="lastName" placeholder="Apellido" required>
+            <input type="date" name="birthday" placeholder="Fecha de nacimiento" required>
+
+            <select name="gender" required>
+                <option value="">Género</option>
+                <option value="male">Masculino</option>
+                <option value="female">Femenino</option>
+                <option value="prefer_not_to_say">Prefiero no decirlo</option>
+            </select>
+
+            <select name="maritalStatus" required>
+                <option value="">Estado civil</option>
+                <option value="single">Soltero/a</option>
+                <option value="married">Casado/a</option>
+                <option value="divorced">Divorciado/a</option>
+                <option value="widowed">Viudo/a</option>
+            </select>
+
+            <input type="text" name="church" placeholder="Nombre de la iglesia que asistes" required>
+
+            <select name="isMember" required>
+                <option value="">¿Eres miembro de Emaús?</option>
+                <option value="yes">Sí</option>
+                <option value="no">No</option>
+            </select>
+
+            <input type="text" name="phone" placeholder="Número de teléfono" required>
+            <input type="email" name="email" placeholder="Correo electrónico" required>
+
+            <input type="text" name="emergencyName" placeholder="Contacto de emergencia (nombre)" required>
+            <input type="text" name="emergencyPhone" placeholder="Contacto de emergencia (teléfono)" required>
+
+            <input type="text" name="referral" placeholder="¿Cómo te enteraste de Emaús?" required>
+
+            <!-- password and verify -->
+            <input type="password" name="password" placeholder="Contraseña" required>
+            <input type="password" name="verifyPassword" placeholder="Verifica tu contraseña" required>
+
+            <button type="submit" class="btn btn-primary">Crear cuenta</button>
+        </form>
+
+        <div id="registerError" class="error-message"></div>
+
+        <p class="auth-footer-text">¿Ya tienes una cuenta? <a href="/auth/login" class="auth-link">Inicia sesión</a></p>
+    </main>
+
+    <!-- Footer include -->
+    <%- include('../includes/footer') %>
+    <!-- ============================================= -->
+    <!-- SCRIPTS -->
+    <!-- ============================================= -->
+    <script src="../JS/nav.js"></script>
+    <script>
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData.entries());
+
+            const res = await fetch('/auth/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+
+            const result = await res.json();
+
+            if (result.success) {
+                localStorage.setItem('token', result.token);
+                window.location.href = '/auth/login'; 
+            } else {
+                document.getElementById('registerError').textContent = result.message || 'Error al registrarse';
+            }
+        });
+    </script>
+
+</body>
+</html>

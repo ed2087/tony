@@ -1,0 +1,140 @@
+/* public/CSS/comments.css */
+.comments-section {
+    margin-top: 3rem;
+    padding-top: 2rem;
+    border-top: 1px solid rgba(0,0,0,0.1);
+}
+
+.comments-section h3 {
+    font-size: 1.5rem;
+    margin-bottom: 1.5rem;
+    color: var(--color-primary);
+}
+
+/* Comment Form */
+.comment-form-container {
+    margin-bottom: 2rem;
+}
+
+.comment-form-container textarea {
+    width: 100%;
+    padding: 1rem;
+    border: 1px solid #ddd;
+    border-radius: var(--border-radius-md);
+    font-size: 1rem;
+    font-family: inherit;
+    min-height: 120px;
+    margin-bottom: 1rem;
+    transition: border-color 0.3s;
+}
+
+.comment-form-container textarea:focus {
+    border-color: var(--color-primary);
+    outline: none;
+}
+
+.comment-form-container button {
+    padding: 0.75rem 1.5rem;
+    font-size: 1rem;
+}
+
+/* Login Prompt */
+.comment-login-prompt {
+    background: var(--color-light);
+    padding: 1.5rem;
+    border-radius: var(--border-radius-md);
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.comment-login-prompt a {
+    color: var(--color-primary);
+    font-weight: 600;
+    text-decoration: underline;
+}
+
+/* Comments List */
+.comments-list {
+    margin-top: 2rem;
+}
+
+.loading-comments,
+.no-comments,
+.error-loading {
+    text-align: center;
+    padding: 2rem;
+    color: var(--color-text-light);
+}
+
+.error-loading {
+    color: var(--color-alert-high);
+}
+
+/* Comment Item */
+.comment {
+    padding: 1.5rem;
+    border-bottom: 1px solid rgba(0,0,0,0.1);
+}
+
+.comment:last-child {
+    border-bottom: none;
+}
+
+.comment-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.75rem;
+}
+
+.comment-author {
+    font-weight: 600;
+    color: var(--color-primary);
+}
+
+.comment-date {
+    font-size: 0.85rem;
+    color: var(--color-text-light);
+}
+
+.comment-body {
+    line-height: 1.6;
+    margin-bottom: 1rem;
+}
+
+.comment-actions {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.like-btn {
+    background: none;
+    border: none;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--color-text-light);
+    cursor: pointer;
+    transition: color 0.3s;
+    font-size: 0.9rem;
+}
+
+.like-btn:hover {
+    color: var(--color-alert-high);
+}
+
+.like-btn.liked {
+    color: var(--color-alert-high);
+}
+
+/* Mobile Responsiveness */
+@media (max-width: 768px) {
+    .comment-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .comment-date {
+        margin-top: 0.25rem;
+    }
+}

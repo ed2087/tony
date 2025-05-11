@@ -1,0 +1,56 @@
+<!-- ============================================= -->
+<!-- HEADER COMPONENT -->
+<!-- ============================================= -->
+<header class="header">
+    <div class="header-container container">
+      <a href="/" class="logo">Emaús</a>
+      
+      <!-- Desktop Navigation -->
+      <nav class="nav-desktop">
+        <ul class="nav-list">
+          <li><a href="/" class="nav-link">Inicio</a></li>
+          <li><a href="/reflections" class="nav-link">Reflexiones</a></li>
+          <li><a href="/announcements" class="nav-link">Anuncios</a></li>
+          <li><a href="/events" class="nav-link">Eventos</a></li>
+          <!-- <li><a href="/emails" class="nav-link">Correo</a></li> -->
+  
+          <% if (!user) { %>
+            <li><a href="/auth/login" class="nav-link">Iniciar Sesión</a></li>
+            <li><a href="/auth/register" class="nav-link">Registrarse</a></li>
+          <% } else { %>
+            <% if (user.role === "admin"){ %>             
+              <li><a href=" /admin/cms" class="nav-link">CMS</a></li>
+            <% } %>
+            <li><a href="/auth/logout" class="nav-link">Cerrar Sesión</a></li>
+          <% } %>
+        </ul>
+      </nav>
+  
+      <!-- Mobile Navigation Toggle -->
+      <button class="nav-mobile-toggle">
+        <i class="fas fa-bars"></i>
+      </button>
+    </div>
+  
+    <!-- Mobile Navigation -->
+    <nav class="nav-mobile">
+      <ul class="nav-mobile-list">
+        <li><a href="/" class="nav-mobile-link">Inicio</a></li>
+        <li><a href="/reflections" class="nav-mobile-link">Reflexiones</a></li>
+        <li><a href="/announcements" class="nav-mobile-link">Anuncios</a></li>
+        <li><a href="/events" class="nav-mobile-link">Eventos</a></li>
+        <!-- <li><a href="/emails" class="nav-mobile-link">Correo</a></li> -->
+  
+        <% if (!user) { %>
+          <li><a href="/auth/login" class="nav-mobile-link">Iniciar Sesión</a></li>
+          <li><a href="/auth/register" class="nav-mobile-link">Registrarse</a></li>
+        <% } else { %>
+            <% if (user.role === "admin"){ %>             
+              <li><a href=" /admin/cms" class="nav-mobile-link">CMS</a></li>
+            <% } %>
+          <li><a href="/auth/logout" class="nav-mobile-link">Cerrar Sesión</a></li>
+        <% } %>
+      </ul>
+    </nav>
+  </header>
+  

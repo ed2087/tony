@@ -1,0 +1,201 @@
+/* ============================================= */
+        /* HEADER COMPONENT - Sticky, Responsive */
+        /* ============================================= */
+        
+        /** 
+         * Main header styles - sticky positioning
+         */
+         .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background-color: white;
+            box-shadow: var(--shadow-sm);
+            z-index: 1000;
+            transition: var(--transition-medium);
+        }
+        
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--space-sm) var(--space-md);
+            height: 70px;
+        }
+        
+        .logo {
+            font-size: var(--font-size-xl);
+            font-weight: 700;
+            color: var(--color-primary);
+            font-family: var(--font-secondary);
+        }
+        
+        /** 
+         * Desktop navigation styles
+         */
+        .nav-desktop {
+            display: none;
+        }
+        
+        .nav-list {
+            display: flex;
+            gap: var(--space-lg);
+        }
+        
+        .nav-link {
+            position: relative;
+            padding: var(--space-xs) 0;
+            font-weight: 500;
+            color: var(--color-text-light);
+            transition: var(--transition-fast);
+        }
+        
+        .nav-link:hover {
+            color: var(--color-primary);
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background-color: var(--color-primary);
+            transition: var(--transition-fast);
+        }
+        
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        
+        /** 
+         * Mobile navigation styles
+         */
+        .nav-mobile-toggle {
+            display: block;
+            background: none;
+            border: none;
+            font-size: var(--font-size-xl);
+            color: var(--color-primary);
+            cursor: pointer;
+        }
+        
+        .nav-mobile {
+            position: fixed;
+            top: 70px;
+            left: 0;
+            width: 100%;
+            height: calc(100vh - 70px);
+            background-color: white;
+            transform: translateX(100%);
+            transition: var(--transition-medium);
+            z-index: 999;
+            padding: var(--space-xl);
+            overflow-y: auto;
+        }
+        
+        .nav-mobile.active {
+            transform: translateX(0);
+        }
+        
+        .nav-mobile-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-lg);
+        }
+        
+        .nav-mobile-link {
+            font-size: var(--font-size-lg);
+            padding: var(--space-sm) 0;
+            border-bottom: 1px solid rgba(0,0,0,0.1);
+            display: block;
+            color: var(--color-text-light);
+        }
+        
+        .nav-mobile-link:hover {
+            color: var(--color-primary);
+        }
+        
+        /** 
+         * Responsive behavior - show desktop nav on larger screens
+         */
+        @media (min-width: 768px) {
+            .nav-desktop {
+                display: block;
+            }
+            
+            .nav-mobile-toggle {
+                display: none;
+            }
+            
+            .nav-mobile {
+                display: none;
+            }
+        }
+
+               
+        /* ============================================= */
+        /* HERO SECTION */
+        /* ============================================= */
+        
+        /** 
+         * Hero section with gradient background and centered content
+         */
+         .hero {
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-accent) 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            padding-top: 70px; /* Account for fixed header */
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('https://images.unsplash.com/photo-1509023464722-18d996393ca8?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80');
+            background-size: cover;
+            background-position: center;
+            opacity: 0.15;
+            z-index: 0;
+        }
+        
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: var(--space-xl);
+        }
+        
+        .hero-title {
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 300;
+            margin-bottom: var(--space-md);
+            line-height: 1.2;
+            font-family: var(--font-secondary);
+        }
+        
+        .hero-subtitle {
+            font-size: clamp(1rem, 2vw, 1.5rem);
+            margin-bottom: var(--space-xl);
+            font-weight: 300;
+            opacity: 0.9;
+        }
+        
+        .hero-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--space-md);
+            justify-content: center;
+        }
+        

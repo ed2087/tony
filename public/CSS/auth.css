@@ -1,0 +1,98 @@
+/* ============================================= */
+/* AUTH PAGES BASE STYLES (Login/Register) */
+/* ============================================= */
+
+/* Container for login and register pages */
+.auth-container {
+    max-width: 400px;
+    margin: 11em auto;
+    padding: var(--space-xl);
+    background: white;
+    border-radius: var(--border-radius-md);
+    box-shadow: var(--shadow-md);
+    text-align: center;
+}
+
+/* Title inside auth forms */
+.auth-title {
+    font-size: var(--font-size-xxl);
+    color: var(--color-primary);
+    margin-bottom: var(--space-md);
+    font-family: var(--font-secondary);
+}
+
+/* Subtitle description */
+.auth-subtitle {
+    font-size: var(--font-size-lg);
+    color: var(--color-text-light);
+    margin-bottom: var(--space-lg);
+}
+
+/* Form styling */
+.auth-form input {
+    display: block;
+    width: 100%;
+    margin-bottom: var(--space-md);
+    padding: var(--space-sm);
+    border: 1px solid #ccc;
+    border-radius: var(--border-radius-sm);
+    font-size: var(--font-size-base);
+}
+
+.auth-form button {
+    width: 100%;
+}
+
+/* Error message style */
+.error-message {
+    color: var(--color-alert-high);
+    margin-top: var(--space-md);
+    font-size: 0.9rem;
+}
+
+/* Links under the form */
+.auth-footer-text {
+    margin-top: var(--space-md);
+    font-size: 0.9rem;
+}
+
+.auth-link {
+    color: var(--color-primary);
+    font-weight: 500;
+    transition: var(--transition-fast);
+}
+
+.auth-link:hover {
+    text-decoration: underline;
+}
+
+/* ============================================= */
+/* MOBILE RESPONSIVENESS */
+/* ============================================= */
+@media (max-width: 600px) {
+    .auth-container {
+        margin: 50px var(--space-md);
+        padding: var(--space-lg);
+    }
+}
+/* ============================================= */
+/* REGISTER PAGE ADDITIONS */
+/* ============================================= */
+
+/* Style select dropdowns */
+.auth-form select {
+    display: block;
+    width: 100%;
+    margin-bottom: var(--space-md);
+    padding: var(--space-sm);
+    border: 1px solid #ccc;
+    border-radius: var(--border-radius-sm);
+    font-size: var(--font-size-base);
+    background-color: white;
+}
+
+/* Improve spacing between form fields */
+.auth-form input,
+.auth-form select {
+    margin-bottom: var(--space-md);
+}

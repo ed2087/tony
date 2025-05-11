@@ -1,0 +1,187 @@
+<%- include('../includes/head') %>
+<link rel="stylesheet" href="/CSS/testimonials.css">
+<!-- Add CSS for Markdown styling -->
+<style>
+  .markdown-content h1 { font-size: 1.8em; margin-bottom: 0.5em; }
+  .markdown-content h2 { font-size: 1.5em; margin-bottom: 0.5em; }
+  .markdown-content h3 { font-size: 1.3em; margin-bottom: 0.5em; }
+  .markdown-content p { margin-bottom: 1em; }
+  .markdown-content ul, .markdown-content ol { 
+    margin-left: 1.5em; 
+    margin-bottom: 1em; 
+  }
+  .markdown-content blockquote { 
+    border-left: 3px solid #ccc; 
+    padding-left: 1em; 
+    margin-left: 0; 
+    color: #666; 
+  }
+  .markdown-content a {
+    color: #0366d6;
+    text-decoration: none;
+  }
+  .markdown-content a:hover {
+    text-decoration: underline;
+  }
+  .markdown-content code {
+    background-color: #f1f1f1;
+    padding: 0.2em 0.4em;
+    border-radius: 3px;
+    font-family: monospace;
+  }
+  .markdown-content pre {
+    background-color: #f5f5f5;
+    padding: 1em;
+    border-radius: 5px;
+    overflow-x: auto;
+  }
+  .markdown-content img {
+    max-width: 100%;
+    height: auto;
+  }
+</style>
+</head>
+<body>
+    <!-- Header include -->
+    <%- include('../includes/header') %>
+    
+    <main class="container">
+        <article class="testimonial-detail">
+            <header class="testimonial-header">
+                <div class="testimonial-quote-icon">
+                    <i class="fas fa-quote-left"></i>
+                </div>
+                
+                <h1 class="testimonial-title"><%= testimonial.title %></h1>
+                
+                <div class="testimonial-author-info">
+                    <% if (testimonial.image) { %>
+                        <div class="author-image">
+                            <img src="<%= testimonial.image %>" alt="<%= testimonial.authorName || (testimonial.author ? `${testimonial.author.firstName} ${testimonial.author.lastName}` : 'Anónimo') %>">
+                        </div>
+                    <% } else { %>
+                        <div class="author-image default">
+                            <i class="fas fa-user-circle"></i>
+                        </div>
+                    <% } %>
+                    <div class="author-details">
+                        <span class="author-name">
+                            <%= testimonial.authorName || (testimonial.author ? `${testimonial.author.firstName} ${testimonial.author.lastName}` : 'Anónimo') %>
+                        </span>
+                        <span class="testimonial-date">
+                            <i class="far fa-calendar"></i> <%= new Date(testimonial.createdAt).toLocaleDateString() %>
+                        </span>
+                    </div>
+                </div>
+            </header>
+            
+            <!-- Check if we should render as Markdown or plain text -->
+            <div class="testimonial-content markdown-content">
+                <% if (testimonial.bodyFormat === 'markdown') { %>
+                    <%- marked(testimonial.body) %>
+                <% } else if (testimonial.bodyFormat === 'html') { %>
+                    <%- testimonial.body %>
+                <% } else { %>
+                    <% 
+                    // If it's plain text, split into paragraphs
+                    const paragraphs = testimonial.body.split('\n').filter(p => p.trim().length > 0);
+                    paragraphs.forEach(paragraph => { 
+                    %>
+                        <p><%= paragraph %></p>
+                    <% }); %>
+                <% } %>
+            </div>
+            
+            <footer class="testimonial-footer">
+                <div class="testimonial-share">
+                    <h3>Comparte este testimonio</h3>
+                    <div class="social-buttons">
+                        <a href="https://www.facebook.com/sharer/sharer.php?u=<%= encodeURIComponent(`${process.env.SITE_URL}/testimonials/${testimonial._id}`) %>" class="social-button facebook" target="_blank">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <a href="https://twitter.com/intent/tweet?text=<%= encodeURIComponent(`${testimonial.title}`) %>&url=<%= encodeURIComponent(`${process.env.SITE_URL}/testimonials/${testimonial._id}`) %>" class="social-button twitter" target="_blank">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                        <a href="https://wa.me/?text=<%= encodeURIComponent(`${testimonial.title}\n${process.env.SITE_URL}/testimonials/${testimonial._id}`) %>" class="social-button whatsapp" target="_blank">
+                            <i class="fab fa-whatsapp"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="testimonial-inspiration">
+                    <h3>¿Inspirado por este testimonio?</h3>
+                    <p>Tu historia también puede ser una luz para otros. Comparte tu experiencia y sé parte de nuestra comunidad.</p>
+                    <a href="/testimonials/share" class="btn btn-primary">Compartir mi testimonio</a>
+                </div>
+            </footer>
+        </article>
+        
+        <% if (relatedTestimonials && relatedTestimonials.length > 0) { %>
+        <section class="related-testimonials">
+            <h2>Más Testimonios</h2>
+            <div class="testimonials-grid small">
+                <% relatedTestimonials.forEach(related => { %>
+                <div class="testimonial-card">
+                    <div class="testimonial-card-header">
+                        <div class="testimonial-quote-icon small">
+                            <i class="fas fa-quote-left"></i>
+                        </div>
+                        <h3 class="testimonial-title"><%= related.title %></h3>
+                    </div>
+                    <div class="testimonial-body">
+                        <p class="testimonial-excerpt"><%= related.body.substring(0, 150) %>...</p>
+                    </div>
+                    <div class="testimonial-author">
+                        <% if (related.image) { %>
+                            <div class="author-image small">
+                                <img src="<%= related.image %>" alt="<%= related.authorName || (related.author ? `${related.author.firstName} ${related.author.lastName}` : 'Anónimo') %>">
+                            </div>
+                        <% } else { %>
+                            <div class="author-image small default">
+                                <i class="fas fa-user-circle"></i>
+                            </div>
+                        <% } %>
+                        <div class="author-info">
+                            <span class="author-name">
+                                <%= related.authorName || (related.author ? `${related.author.firstName} ${related.author.lastName}` : 'Anónimo') %>
+                            </span>
+                        </div>
+                    </div>
+                    <a href="/testimonials/<%= related._id %>" class="testimonial-link">Leer completo <i class="fas fa-arrow-right"></i></a>
+                </div>
+                <% }); %>
+            </div>
+        </section>
+        <% } %>
+        
+        <!-- Comments Section -->
+        <%- include('../includes/comments', { 
+            contentType: 'Testimonial', 
+            contentId: testimonial._id 
+        }) %>
+    </main>
+    
+    <!-- Footer include -->
+    <%- include('../includes/footer') %>
+    
+    <script src="/JS/nav.js"></script>
+    
+    <!-- Add Marked.js library for client-side fallback if needed -->
+    <script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+    <script>
+        // Client-side fallback for Markdown rendering if not done on server
+        document.addEventListener('DOMContentLoaded', function() {
+            // This script checks if testimonial has markdown that wasn't processed on server
+            const content = document.querySelector('.testimonial-content');
+            if (content && content.textContent.includes('#') || content.textContent.includes('*')) {
+                // This looks like markdown, so let's check if it has proper HTML elements
+                if (!content.querySelector('h1, h2, h3, ul, ol, blockquote, strong, em')) {
+                    // It's not rendered HTML, so we should render it
+                    const markdownContent = content.textContent;
+                    content.innerHTML = marked.parse(markdownContent);
+                }
+            }
+        });
+    </script>
+</body>
+</html>

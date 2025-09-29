@@ -1,38 +1,20 @@
 // routes/commentRoutes.js
 import express from 'express';
-import { 
-  createComment, 
-  getCommentsByContent, 
-  likeComment, 
-  approveComment,
-  deleteComment,
-  getAllPendingComments,
-  getApprovedComments,
-  getAllComments
-} from '../controllers/commentController.js';
-import { verifyToken } from '../middlewares/authMiddleware.js';
+import commentController from '../controllers/commentController.js';
+import auth from '../middleware/auth.js';
 
 const router = express.Router();
 
-// Debug route registration
-console.log('Registering comment routes');
+// Get comments for a content
+router.get('/api/:contentType/:contentId', commentController.getComments);
 
-// Public routes
-router.get('/content/:contentType/:contentId', getCommentsByContent);
-router.post('/like/:id', likeComment);
+// Add a comment (requires authentication)
+router.post('/api', auth.isAuthenticated, commentController.addComment);
 
-// Protected routes
-router.post('/', verifyToken, createComment);
-router.put('/approve/:id', verifyToken, approveComment);
-router.delete('/:id', verifyToken, deleteComment);
+// Reply to a comment (requires authentication)
+router.post('/api/reply', auth.isAuthenticated, commentController.replyToComment);
 
-// Important: Place these specific routes BEFORE the generic parameter route
-router.get('/pending', verifyToken, getAllPendingComments);
-router.get('/approved', verifyToken, getApprovedComments);
-router.get('/all', verifyToken, getAllComments);
-
-console.log('Comment routes registered:', 
-  router.stack.map(r => r.route?.path).filter(Boolean)
-);
+// Add a reaction (requires authentication)
+router.post('/api/reaction', auth.isAuthenticated, commentController.addReaction);
 
 export default router;

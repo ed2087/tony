@@ -1,22 +1,18 @@
 // routes/authRoutes.js
 import express from 'express';
-import {
-  signup,
-  login,
-  handleSignup,
-  handleLogin,
-  handleLogout
-} from '../controllers/auth_controller.js';
+import authController from '../controllers/authController.js';
 
 const router = express.Router();
 
-// GET: Render pages
-router.get('/register', signup);
-router.get('/login', login);
-
-// POST: Handle form submissions
-router.post('/register', handleSignup);
-router.post('/login', handleLogin);
-router.get('/logout', handleLogout);
+// Auth routes
+router.get('/login', authController.getLoginPage);
+router.post('/login', authController.postLogin);
+router.get('/register', authController.getRegisterPage);
+router.post('/register', authController.postRegister);
+router.get('/forgot-password', authController.getForgotPasswordPage);
+router.post('/forgot-password', authController.postForgotPassword);
+router.get('/reset-password/:token', authController.getResetPasswordPage);
+router.post('/reset-password/:token', authController.postResetPassword);
+router.get('/logout', authController.logout);
 
 export default router;

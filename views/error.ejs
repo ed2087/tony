@@ -1,99 +1,57 @@
-<%- include('./includes/head') %>
-<link rel="stylesheet" href="/CSS/root.css">
+<!-- views/error.ejs -->
+<%
+  const pageCss = ['error'];
+  const pageScripts = [];
+%>
+
+<%- include('includes/head', { pageCss }) %>
+
+<main class="error-page">
+  <div class="container">
+    <div class="error-box">
+      <h1><%= title %></h1>
+      <p><%= message %></p>
+      
+      <div class="error-action">
+        <a href="/" class="btn btn-primary">Volver al Inicio</a>
+      </div>
+    </div>
+  </div>
+</main>
+
 <style>
-  .error-container {
-    max-width: 800px;
-    margin: 4rem auto;
-    padding: 2rem;
-    border-radius: 8px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  .error-page {
+    padding: var(--spacing-xl) 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .error-box {
+    max-width: 500px;
+    margin: 0 auto;
     background-color: white;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: var(--spacing-lg);
     text-align: center;
   }
   
-  .error-code {
-    font-size: 6rem;
-    font-weight: bold;
-    color: #e63946;
-    margin: 0;
-    line-height: 1;
+  .error-box h1 {
+    margin-top: 0;
+    margin-bottom: var(--spacing-md);
+    color: var(--primary-color);
   }
   
-  .error-title {
-    font-size: 2rem;
-    margin: 1rem 0;
-    color: #1d3557;
+  .error-box p {
+    margin-bottom: var(--spacing-lg);
+    color: var(--text-light);
   }
   
-  .error-message {
-    font-size: 1.2rem;
-    margin-bottom: 2rem;
-    color: #457b9d;
-  }
-  
-  .error-actions {
-    margin: 2rem 0;
-  }
-  
-  .error-actions a {
-    display: inline-block;
-    background-color: #1d3557;
-    color: white;
-    padding: 0.8rem 1.5rem;
-    border-radius: 4px;
-    text-decoration: none;
-    font-weight: bold;
-    transition: background-color 0.3s;
-  }
-  
-  .error-actions a:hover {
-    background-color: #457b9d;
-  }
-  
-  .error-stack {
-    margin-top: 2rem;
-    padding: 1.5rem;
-    background-color: #f8f9fa;
-    border-radius: 4px;
-    overflow-x: auto;
-    text-align: left;
-    font-family: monospace;
-    font-size: 0.9rem;
-    color: #d62828;
-    white-space: pre-wrap;
+  .error-action {
+    margin-top: var(--spacing-lg);
   }
 </style>
-</head>
-<body>
-  <!-- Header include -->
-  <%- include('./includes/header') %>
-  
-  <div class="error-container">
-    <p class="error-code"><%= status || 500 %></p>
-    <h1 class="error-title"><%= message || 'Something went wrong' %></h1>
-    
-    <p class="error-message">
-      <% if (status === 404) { %>
-        The page you are looking for might have been removed, had its name changed, or is temporarily unavailable.
-      <% } else { %>
-        We're sorry, but something went wrong on our server. The error has been logged and we're working to fix it.
-      <% } %>
-    </p>
-    
-    <div class="error-actions">
-      <a href="/">Return to Home Page</a>
-    </div>
-    
-    <% if (stack && stack.length > 0) { %>
-      <div class="error-stack">
-        <%= stack %>
-      </div>
-    <% } %>
-  </div>
-  
-  <!-- Footer include -->
-  <%- include('./includes/footer') %>
-  
-  <script src="/JS/nav.js"></script>
-</body>
-</html>
+
+<%- include('includes/footer', { pageScripts }) %>

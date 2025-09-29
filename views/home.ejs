@@ -1,204 +1,71 @@
-<%- include('./includes/head') %>
-<link rel="stylesheet" href="/css/home.css">
+<!-- views/home.ejs -->
+<%
+  const pageCss = ['home'];
+  const pageScripts = ['home'];
+%>
 
-<style>
-  .reflection-excerpt {
-    min-height: 90px;
-    display: block;
-  }
-</style>
-</head>
-<body>
-  <!-- Header -->
-  <%- include('./includes/header') %>
+<%- include('includes/head', { pageCss }) %>
 
-  <!-- HERO SECTION -->
-  <section class="hero">
-    <div class="hero-content container">
-      <h1 class="hero-title">Encuentro. Conversión. Comunidad.</h1>
-      <p class="hero-subtitle">Un espacio para caminar con Cristo y con los hermanos.</p>
+<%- include('includes/nav') %>
+
+<main class="home-page">
+  <section class="hero parallax-hero">
+    <div class="container">
+      <h1>Bienvenido a Emaús</h1>
+      <p>Una comunidad para el crecimiento espiritual, la reflexión y la conexión.</p>
       <div class="hero-buttons">
-
-        <a href="/events" class="btn btn-secondary btn-lg">
-          Ver Próximo Retiro
-        </a>
-
-        <a href="/reflections" class="btn btn-outline btn-lg">
-          Leer Reflexión
-        </a>
-
-          <% if (!user) { %>
-
-              <a href="/auth/register" class="btn btn-primary btn-lg">
-                Unirme a la Comunidad
-              </a>
-
-          <% } else { %>
-
-            <% if (user.role === "admin"){ %>
-
-              <a href="/admin/cms" class="btn btn-primary btn-lg">
-                 Panel CMS
-              </a>
-
-            <% } %>
-            
-          <% } %>
-        </a>
-
+        <a href="/reflections" class="btn btn-primary">Explorar Reflexiones</a>
+        <a href="/events" class="btn btn-secondary">Próximos Eventos</a>
+      </div>
+    </div>
+  </section>
+  
+  <section class="announcements-section">
+    <div class="container">
+      <h2>Anuncios</h2>
+      <div class="announcement-cards" id="latest-announcements">
+        <div class="loading">Cargando anuncios...</div>
+      </div>
+    </div>
+  </section>
+  
+  <section class="reflections-section">
+    <div class="container">
+      <h2>Reflexiones Populares</h2>
+      <div class="reflection-cards" id="popular-reflections">
+        <div class="loading">Cargando reflexiones...</div>
+      </div>
+      <div class="section-action">
+        <a href="/reflections" class="btn btn-outline">Ver Todas las Reflexiones</a>
+      </div>
+    </div>
+  </section>
+  
+  <section class="events-section">
+    <div class="container">
+      <h2>Próximos Eventos</h2>
+      <div class="event-list" id="upcoming-events">
+        <div class="loading">Cargando eventos...</div>
+      </div>
+      <div class="section-action">
+        <a href="/events" class="btn btn-outline">Ver Todos los Eventos</a>
+        <a href="/calendar" class="btn btn-outline ml-2">Ver Calendario</a>
       </div>
     </div>
   </section>
 
-  <!-- ANNOUNCEMENTS SECTION -->
-  <section class="section announcements">
+  
+  <section class="testimonials-section">
     <div class="container">
-      <h2 class="section-title">Últimos Anuncios</h2>
-      <div class="announcements-grid">
-        <% announcements.forEach(a => { %>
-          <div class="announcement-card">
-            <div class="announcement-header">
-              <span class="announcement-urgency urgency-high">Alta</span>
-              <% if (a.expiresAt) { %>
-                <span class="announcement-expiry">
-                  Expira el <%= new Date(a.expiresAt).toLocaleDateString() %>
-                </span>
-              <% } %>
-            </div>
-            <div class="announcement-body">
-              <h3 class="announcement-title"><%= a.title %></h3>
-              <p class="announcement-excerpt">
-                <%= a.body.substring(0, 150) %>...
-              </p>
-              <a href="/announcements/<%= a._id %>" class="btn btn-outline">
-                Leer más
-              </a> <!-- GET /announcements/:id :contentReference[oaicite:2]{index=2}:contentReference[oaicite:3]{index=3} -->
-            </div>
-          </div>
-        <% }) %>
+      <h2>Testimonios Destacados</h2>
+      <div class="testimonial-grid" id="featured-testimonials">
+        <div class="loading">Cargando testimonios...</div>
+      </div>
+      <div class="section-action">
+        <a href="/testimonials" class="btn btn-outline">Ver Todos los Testimonios</a>
       </div>
     </div>
   </section>
+</main>
 
-  <!-- REFLECTIONS SECTION -->
-  <section class="section reflections">
-    <div class="container">
-      <h2 class="section-title">Reflexiones del Camino</h2>
-      <div class="tabs">
-        <div class="tab active">Recientes</div>
-        <div class="tab">Más Populares</div>
-      </div>
-      <div class="reflections-container">
-        <div class="reflections-grid">
-          <% reflections.forEach(ref => { %>
-            <div class="reflection-card">
-              <div class="reflection-image"></div>
-              <div class="reflection-body">
-                <div class="reflection-tags">
-                  <% (ref.tags || []).forEach(tag => { %>
-                    <span class="reflection-tag"><%= tag %></span>
-                  <% }) %>
-                </div>
-                <h3 class="reflection-title"><%= ref.title %></h3>
-                <p class="reflection-author">
-                  Por <%= ref.author || 'Emaús' %>
-                </p>
-                <p class="reflection-excerpt">
-                  <%= ref.body
-                    .replace(/(<([^>]+)>)/gi, '')
-                    .replace(/\n/g, ' ')
-                    .substring(0, 150)
-                    .trim() %>...
-                </p>
-                <div class="reflection-meta">
-                  <span>Lectura breve</span>
-                  <span><i class="far fa-comment"></i> 0</span>
-                </div>
-                <a href="/reflections/<%= ref._id %>" class="btn btn-outline mt-sm">
-                  Leer más
-                </a> <!-- GET /reflections/:id :contentReference[oaicite:4]{index=4}:contentReference[oaicite:5]{index=5} -->
-              </div>
-            </div>
-          <% }) %>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- EVENTS SECTION -->
-  <section class="section events">
-    <div class="container">
-      <h2 class="section-title">Próximos Encuentros</h2>
-      <div class="events-list">
-        <% events.forEach(e => {
-          const date = new Date(e.date);
-          const day = date.getDate();
-          const month = date.toLocaleString('es-ES', { month: 'short' });
-        %>
-        <div class="event-item">
-          <div class="event-date">
-            <span class="event-day"><%= day %></span>
-            <span class="event-month"><%= month %></span>
-          </div>
-          <div class="event-content">
-            <h3 class="event-title"><%= e.title %></h3>
-            <p class="event-location"><%= e.location %></p>
-            <p class="event-description">
-              <%= e.description.substring(0, 200).trim() %>...
-            </p>
-            <a href="/events/<%= e._id %>" class="btn btn-primary">
-              Más información
-            </a> <!-- GET /events/:id :contentReference[oaicite:6]{index=6}:contentReference[oaicite:7]{index=7} -->
-          </div>
-        </div>
-        <% }) %>
-      </div>
-    </div>
-  </section>
-
-  <!-- TESTIMONIALS SECTION -->
-  <section class="section testimonials">
-    <div class="container">
-      <h2 class="section-title">Testimonios Reales</h2>
-      <div class="testimonial-slide">
-        <% testimonials.forEach((t, i) => { %>
-          <div class="testimonial-quote-container <%= i === 0 ? 'active' : '' %>">
-            <p class="testimonial-quote"><%= t.body %></p>
-            <p class="testimonial-author">
-              <%= t.author?.firstName || 'Anónimo' %>
-              <%= t.author?.lastName || '' %>
-            </p>
-            <p class="testimonial-role">
-              Miembro desde <%= new Date(t.createdAt).getFullYear() %>
-            </p>
-            <a href="/testimonials/<%= t._id %>" class="btn btn-outline mt-md">
-              Ver testimonio completo
-            </a> <!-- GET /testimonials/:id (via your testimonials routes) -->
-          </div>
-        <% }) %>
-      </div>
-      <div class="testimonial-nav">
-        <% testimonials.forEach((_, i) => { %>
-          <div class="testimonial-dot <%= i === 0 ? 'active' : '' %>"></div>
-        <% }) %>
-      </div>
-    </div>
-  </section>
-
-  <!-- STICKY CTA BAR (MOBILE ONLY) -->
-  <div class="sticky-cta">
-    <div class="container">
-      <div class="sticky-cta-buttons">
-        <a href="/events" class="btn btn-primary">Unirme al Retiro</a>
-        <a href="/reflections" class="btn btn-secondary">Leer Reflexión</a>
-      </div>
-    </div>
-  </div>
-
-  <!-- Footer -->
-  <%- include('./includes/footer') %>
-
-  <!-- Scripts -->
-  <script src="/js/nav.js"></script>
-</body>
-</html>
+<%- include('includes/footer', { pageScripts }) %>

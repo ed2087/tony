@@ -1,0 +1,116 @@
+<!-- views/content/reflection-single.ejs -->
+<%
+  const pageCss = ['markdown','reflections', 'comments'];
+  const pageScripts = ['markdownParser', 'comments'];
+%>
+
+<%- include('../includes/head', { pageCss }) %>
+<%- include('../includes/nav') %>
+
+<article class="reflection-single">
+  <header class="reflection-header">
+    <div class="container">
+      <div class="category-link">
+        <a href="/reflections?category=<%= reflection.category %>"><%= reflection.category %></a>
+      </div>
+      
+      <h1><%= reflection.title %></h1>
+      
+      <div class="meta">
+        <span class="author">Por <%= reflection.author %></span>
+        <span class="date"><%= new Date(reflection.createdAt).toLocaleDateString() %></span>
+      </div>
+    </div>
+  </header>
+  
+  <div class="container">
+    <div class="page-layout">
+      <main class="main-content">
+        <div class="reflection-content">
+          <% if (reflection.description) { %>
+            <div class="description">
+              <%= reflection.description %>
+            </div>
+          <% } %>
+          
+          <% if (reflection.images && reflection.images.length > 0) { %>
+            <div class="reflection-images">
+              <% reflection.images.forEach(image => { %>
+                <img src="<%= image %>" alt="<%= reflection.title %>" class="reflection-image">
+              <% }) %>
+            </div>
+          <% } %>
+          
+          <div class="body" id="reflection-body" data-format="<%= reflection.bodyFormat %>">
+            <%= reflection.body %>
+          </div>
+          
+          <% if (reflection.tags && reflection.tags.length > 0) { %>
+            <div class="tags">
+              <% reflection.tags.forEach(tag => { %>
+                <a href="/reflections?tag=<%= tag %>" class="tag"><%= tag %></a>
+              <% }) %>
+            </div>
+          <% } %>
+        </div>
+        
+        <!-- Comments section -->
+        <section class="comments-section">
+          <h2>Comentarios</h2>
+          
+          <% if (user) { %>
+            <div class="comment-form">
+              <form id="comment-form" data-content-type="Reflection" data-content-id="<%= reflection._id %>">
+                <div class="form-group">
+                  <textarea name="comment" id="comment" placeholder="Comparte tus pensamientos..."></textarea>
+                </div>
+                <div class="form-actions">
+                  <button type="submit" class="btn btn-primary">Enviar Comentario</button>
+                </div>
+              </form>
+            </div>
+          <% } else { %>
+            <div class="login-prompt">
+              <p>Por favor <a href="/auth/login?redirectTo=<%= encodeURIComponent('/reflections/' + reflection._id) %>">inicia sesión</a> para dejar un comentario.</p>
+            </div>
+          <% } %>
+          
+          <div id="comments-container" class="comments-container">
+            <div class="loading">Cargando comentarios...</div>
+          </div>
+        </section>
+      </main>
+      
+      <aside class="sidebar">
+        <div class="sidebar-section">
+          <h3>Reflexiones Relacionadas</h3>
+          <% if (relatedReflections && relatedReflections.length > 0) { %>
+            <div class="related-items">
+              <% relatedReflections.forEach(related => { %>
+                <div class="related-item">
+                  <h4><a href="/reflections/<%= related._id %>"><%= related.title %></a></h4>
+                  <div class="related-meta">
+                    <span class="date"><%= new Date(related.createdAt).toLocaleDateString() %></span>
+                  </div>
+                </div>
+              <% }) %>
+            </div>
+          <% } else { %>
+            <p>No se encontraron reflexiones relacionadas.</p>
+          <% } %>
+        </div>
+        
+      <%- include('../includes/Compartir') %>
+        
+        <div class="sidebar-section">
+          <a href="/reflections" class="btn btn-outline btn-block">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+            Volver a Reflexiones
+          </a>
+        </div>
+      </aside>
+    </div>
+  </div>
+</article>
+
+<%- include('../includes/footer', { pageScripts }) %>
